@@ -1,8 +1,8 @@
 # NEBULA Oracle Terminal - Project Map
 
 > **Auto-generated** by `scripts/release.ps1` / `scripts/context.ps1`
-> Version: **2.0.55** | Branch: `main` | Commit: `119ff83`
-> Generated: 2026-11-27 13:21
+> Version: **2.0.56** | Branch: `main` | Commit: `5d1bdc9`
+> Generated: 2026-11-29 18:13
 
 ---
 
@@ -43,11 +43,26 @@ One codebase, three platforms: Web / Android (Capacitor) / Windows (Tauri).
 
 ## Consistency check
 
-- `package.json` version: **2.0.55**
-- Last git tag: `v2.0.54`
+- `package.json` version: **2.0.56**
+- Last git tag: `v2.0.55`
 - Status: **DRIFT** (package.json != last tag)
 
 ## Recent changes
+
+### `5d1bdc9` - 2026-11-27 - chore(release): v2.0.55
+
+Files:
+- `PROJECT_MAP.md`
+- `README.md`
+- `android/app/build.gradle`
+- `index.html`
+- `package-lock.json`
+- `package.json`
+- `public/styles/new-skin.css`
+- `src-tauri/Cargo.lock`
+- `src-tauri/Cargo.toml`
+- `src-tauri/tauri.conf.json`
+- `src/locales/auto-en.json`
 
 ### `119ff83` - 2026-11-27 - chore(release): v2.0.54
 
@@ -117,31 +132,13 @@ Files:
 - `src/locales/auto-en.json`
 - `src/ui/master-signal.ts`
 
-### `f98e7e7` - 2026-11-23 - chore(release): v2.0.50
-
-Files:
-- `PROJECT_MAP.md`
-- `README.md`
-- `android/app/build.gradle`
-- `index.html`
-- `package-lock.json`
-- `package.json`
-- `public/styles/new-skin.css`
-- `src-tauri/Cargo.lock`
-- `src-tauri/Cargo.toml`
-- `src-tauri/tauri.conf.json`
-- `src/locales/auto-en.json`
-- `src/ui/dash.ts`
-- `src/ui/master-signal.ts`
-- `src/ui/oracle.ts`
-- `src/ui/whale.ts`
-
 ## Last release diff
 
-No changes since `v2.0.54`
+No changes since `v2.0.55`
 
 ## Recent tags
 
+- `v2.0.55`
 - `v2.0.54`
 - `v2.0.53`
 - `v2.0.52`
@@ -151,7 +148,6 @@ No changes since `v2.0.54`
 - `v2.0.48`
 - `v2.0.47`
 - `v2.0.46`
-- `v2.0.45`
 
 ## File tree (src/)
 
@@ -1028,6 +1024,7 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 
 ## Release history (last 15 commits)
 
+- 5d1bdc9  2026-11-27  chore(release): v2.0.55
 - 119ff83  2026-11-27  chore(release): v2.0.54
 - 3f4d8d5  2026-11-25  chore(release): v2.0.53
 - 325b55b  2026-11-23  chore(release): v2.0.52
@@ -1042,7 +1039,6 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 - e180104  2026-11-21  chore(release): v2.0.43
 - 1324cfa  2026-11-20  chore(release): v2.0.42
 - 9c9eb58  2026-11-20  chore(release): v2.0.41
-- 904606c  2026-11-20  chore(release): v2.0.40
 
 ---
 
