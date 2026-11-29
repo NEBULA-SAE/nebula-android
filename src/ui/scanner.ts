@@ -3,11 +3,70 @@
 // Точный порт из js/scanner.js — сканер дна + избранное + автокомплит
 // ═══════════════════════════════════════════════════════════════
 
-import { state, tm, isEN, setText, toast, saveFavorites } from '../utils';
 import { wCall } from '../worker';
 import { getMarketContext } from '../market';
 import { fetchCandlesWithSource } from '../sources/candles';
 import { P } from '../config';
+import { state, tm, isEN, setText, toast, saveFavorites } from '../utils';
+
+const COIN_ICON_CACHE_PREFIX = 'nebula_coin_icon_v1:';
+const COIN_ICON_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+
+function normalizeCoinSymbol(raw: string): string {
+  const cleaned = String(raw || '').trim().toUpperCase().replace(/\.[A-Z0-9]+$/, '');
+  const withoutPrefix = cleaned.replace(/^(?:1000000|10000|1000|100)([A-Z0-9]+)$/, '$1');
+  if (withoutPrefix === 'WETH') return 'ETH';
+  if (withoutPrefix === 'WBTC') return 'BTC';
+  return withoutPrefix || cleaned;
+}
+
+function getCachedCoinIconUrl(symbol: string): string | null {
+  try {
+    const raw = localStorage.getItem(`${COIN_ICON_CACHE_PREFIX}${symbol}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.url !== 'string' || !parsed.exp) return null;
+    if (Date.now() > parsed.exp) {
+      localStorage.removeItem(`${COIN_ICON_CACHE_PREFIX}${symbol}`);
+      return null;
+    }
+    return parsed.url;
+  } catch {
+    return null;
+  }
+}
+
+function cacheCoinIconUrl(symbol: string, url: string): void {
+  try {
+    if (!url || url.startsWith('data:') || url.startsWith('blob:')) return;
+    localStorage.setItem(
+      `${COIN_ICON_CACHE_PREFIX}${symbol}`,
+      JSON.stringify({ url, exp: Date.now() + COIN_ICON_TTL_MS })
+    );
+  } catch { /* silent */ }
+}
+
+function getCoinIconCandidates(rawTicker: string): string[] {
+  const sym = normalizeCoinSymbol(rawTicker).toLowerCase();
+  const list: string[] = [];
+  const cached = getCachedCoinIconUrl(sym.toUpperCase());
+  if (cached) list.push(cached);
+
+  if (sym === 'kas') {
+    list.push('https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/kaspa/info/logo.png');
+  }
+  if (sym === 'pepe') {
+    list.push('https://cdn.jsdelivr.net/gh/trustwallet/assets@master/blockchains/ethereum/assets/0x6982508145454ce325ddbe47a25d4ec3d2311933/logo.png');
+  }
+
+  list.push(
+    `https://assets.coincap.io/assets/icons/${sym}@2x.png`,
+    `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/${sym}.svg`,
+    `https://essamamdani.github.io/open-crypto-icons/icons_svg/${sym}.svg`
+  );
+
+  return Array.from(new Set(list));
+}
 
 // ═══ СКАНЕР ═══
 
@@ -388,15 +447,33 @@ export async function renderFavorites(): Promise<void> {
         }
       } catch { /* silent */ }
 
+      const iconCandidates = getCoinIconCandidates(t);
+      const normSym = normalizeCoinSymbol(t);
+      const encodedList = encodeURIComponent(JSON.stringify(iconCandidates));
+      const iconOnLoad =
+        `const sym=this.dataset.sym||'';` +
+        `if(sym&&this.src&&!this.src.startsWith('data:')&&!this.src.startsWith('blob:')){` +
+        `try{localStorage.setItem('${COIN_ICON_CACHE_PREFIX}'+sym,JSON.stringify({url:this.src,exp:Date.now()+${COIN_ICON_TTL_MS}}));}catch{}` +
+        `}`;
+      const iconOnError =
+        `let list=[];try{list=JSON.parse(decodeURIComponent(this.dataset.urls||'[]'));}catch{}` +
+        `const idx=(Number(this.dataset.idx)||0)+1;` +
+        `if(idx<list.length){this.dataset.idx=String(idx);this.src=list[idx];}` +
+        `else{this.onerror=null;this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';}`;
+
       return `
         <div class="fav-row" onclick="pickCoin('${t}')">
           <div class="fav-row-rank">${idx + 1}</div>
           <div class="fav-row-name">
             <div class="fav-icon-wrapper">
-              <img class="fav-icon-img" 
-                   src="https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/svg/color/${t.toLowerCase()}.svg" 
+              <img class="fav-icon-img"
+                   src="${iconCandidates[0] || ''}"
                    alt="${t}"
-                   onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                   data-sym="${normSym}"
+                   data-idx="0"
+                   data-urls="${encodedList}"
+                   onload="${iconOnLoad}"
+                   onerror="${iconOnError}">
               <div class="fav-icon" style="display:none;">${t.charAt(0)}</div>
             </div>
             <div class="fav-ticker">${t}</div>

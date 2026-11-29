@@ -1,8 +1,8 @@
 # NEBULA Oracle Terminal - Project Map
 
 > **Auto-generated** by `scripts/release.ps1` / `scripts/context.ps1`
-> Version: **2.0.56** | Branch: `main` | Commit: `5d1bdc9`
-> Generated: 2026-11-29 18:13
+> Version: **2.0.57** | Branch: `main` | Commit: `eb54195`
+> Generated: 2026-11-29 19:12
 
 ---
 
@@ -38,16 +38,128 @@ One codebase, three platforms: Web / Android (Capacitor) / Windows (Tauri).
 ## Stats
 
 - TypeScript files in `src/`: 62
-- Total LOC in `src/`: 21511
-- Bundle (`dist/`): 63 files, 1008.7 KB
+- Total LOC in `src/`: 21589
+- Bundle (`dist/`): 63 files, 1013.9 KB
 
 ## Consistency check
 
-- `package.json` version: **2.0.56**
-- Last git tag: `v2.0.55`
+- `package.json` version: **2.0.57**
+- Last git tag: `v2.0.56`
 - Status: **DRIFT** (package.json != last tag)
 
 ## Recent changes
+
+### `eb54195` - 2026-11-29 - chore(release): v2.0.56
+
+Files:
+- `PROJECT_MAP.md`
+- `README.md`
+- `android/app/build.gradle`
+- `android/app/src/main/AndroidManifest.xml`
+- `android/app/src/main/res/drawable-land-hdpi/splash.png`
+- `android/app/src/main/res/drawable-land-ldpi/splash.png`
+- `android/app/src/main/res/drawable-land-mdpi/splash.png`
+- `android/app/src/main/res/drawable-land-night-hdpi/splash.png`
+- `android/app/src/main/res/drawable-land-night-ldpi/splash.png`
+- `android/app/src/main/res/drawable-land-night-mdpi/splash.png`
+- `android/app/src/main/res/drawable-land-night-xhdpi/splash.png`
+- `android/app/src/main/res/drawable-land-night-xxhdpi/splash.png`
+- `android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png`
+- `android/app/src/main/res/drawable-land-xhdpi/splash.png`
+- `android/app/src/main/res/drawable-land-xxhdpi/splash.png`
+- `android/app/src/main/res/drawable-land-xxxhdpi/splash.png`
+- `android/app/src/main/res/drawable-night/splash.png`
+- `android/app/src/main/res/drawable-port-hdpi/splash.png`
+- `android/app/src/main/res/drawable-port-ldpi/splash.png`
+- `android/app/src/main/res/drawable-port-mdpi/splash.png`
+- `android/app/src/main/res/drawable-port-night-hdpi/splash.png`
+- `android/app/src/main/res/drawable-port-night-ldpi/splash.png`
+- `android/app/src/main/res/drawable-port-night-mdpi/splash.png`
+- `android/app/src/main/res/drawable-port-night-xhdpi/splash.png`
+- `android/app/src/main/res/drawable-port-night-xxhdpi/splash.png`
+- `android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png`
+- `android/app/src/main/res/drawable-port-xhdpi/splash.png`
+- `android/app/src/main/res/drawable-port-xxhdpi/splash.png`
+- `android/app/src/main/res/drawable-port-xxxhdpi/splash.png`
+- `android/app/src/main/res/drawable/splash.png`
+- `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
+- `android/app/src/main/res/mipmap-hdpi/ic_launcher.png`
+- `android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png`
+- `android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png`
+- `android/app/src/main/res/mipmap-ldpi/ic_launcher.png`
+- `android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png`
+- `android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png`
+- `android/app/src/main/res/mipmap-mdpi/ic_launcher.png`
+- `android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png`
+- `android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png`
+- `android/app/src/main/res/mipmap-xhdpi/ic_launcher.png`
+- `android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png`
+- `android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png`
+- `android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png`
+- `android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png`
+- `android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png`
+- `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`
+- `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png`
+- `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png`
+- `icon.png`
+- `index.html`
+- `package-lock.json`
+- `package.json`
+- `public/titlebar-logo.png`
+- `resources/icon.png`
+- `src-tauri/Cargo.lock`
+- `src-tauri/Cargo.toml`
+- `src-tauri/icons/128x128.png`
+- `src-tauri/icons/128x128@2x.png`
+- `src-tauri/icons/32x32.png`
+- `src-tauri/icons/64x64.png`
+- `src-tauri/icons/Square107x107Logo.png`
+- `src-tauri/icons/Square142x142Logo.png`
+- `src-tauri/icons/Square150x150Logo.png`
+- `src-tauri/icons/Square284x284Logo.png`
+- `src-tauri/icons/Square30x30Logo.png`
+- `src-tauri/icons/Square310x310Logo.png`
+- `src-tauri/icons/Square44x44Logo.png`
+- `src-tauri/icons/Square71x71Logo.png`
+- `src-tauri/icons/Square89x89Logo.png`
+- `src-tauri/icons/StoreLogo.png`
+- `src-tauri/icons/android/mipmap-hdpi/ic_launcher.png`
+- `src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png`
+- `src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png`
+- `src-tauri/icons/android/mipmap-mdpi/ic_launcher.png`
+- `src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png`
+- `src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png`
+- `src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png`
+- `src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png`
+- `src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png`
+- `src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png`
+- `src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png`
+- `src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png`
+- `src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png`
+- `src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png`
+- `src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png`
+- `src-tauri/icons/icon.icns`
+- `src-tauri/icons/icon.ico`
+- `src-tauri/icons/icon.png`
+- `src-tauri/icons/ios/AppIcon-20x20@1x.png`
+- `src-tauri/icons/ios/AppIcon-20x20@2x-1.png`
+- `src-tauri/icons/ios/AppIcon-20x20@2x.png`
+- `src-tauri/icons/ios/AppIcon-20x20@3x.png`
+- `src-tauri/icons/ios/AppIcon-29x29@1x.png`
+- `src-tauri/icons/ios/AppIcon-29x29@2x-1.png`
+- `src-tauri/icons/ios/AppIcon-29x29@2x.png`
+- `src-tauri/icons/ios/AppIcon-29x29@3x.png`
+- `src-tauri/icons/ios/AppIcon-40x40@1x.png`
+- `src-tauri/icons/ios/AppIcon-40x40@2x-1.png`
+- `src-tauri/icons/ios/AppIcon-40x40@2x.png`
+- `src-tauri/icons/ios/AppIcon-40x40@3x.png`
+- `src-tauri/icons/ios/AppIcon-512@2x.png`
+- `src-tauri/icons/ios/AppIcon-60x60@2x.png`
+- `src-tauri/icons/ios/AppIcon-60x60@3x.png`
+- `src-tauri/icons/ios/AppIcon-76x76@1x.png`
+- `src-tauri/icons/ios/AppIcon-76x76@2x.png`
+- `src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png`
+- `src-tauri/tauri.conf.json`
 
 ### `5d1bdc9` - 2026-11-27 - chore(release): v2.0.55
 
@@ -112,32 +224,13 @@ Files:
 - `src-tauri/tauri.conf.json`
 - `src/locales/auto-en.json`
 
-### `7416cc1` - 2026-11-23 - chore(release): v2.0.51
-
-Files:
-- `AI_CONTEXT.md`
-- `PROJECT_MAP.md`
-- `README.md`
-- `android/app/build.gradle`
-- `index.html`
-- `package-lock.json`
-- `package.json`
-- `public/images/banner-1.jpg`
-- `public/images/banner-2.jpg`
-- `public/images/banner-3.jpg`
-- `public/styles/new-skin.css`
-- `src-tauri/Cargo.lock`
-- `src-tauri/Cargo.toml`
-- `src-tauri/tauri.conf.json`
-- `src/locales/auto-en.json`
-- `src/ui/master-signal.ts`
-
 ## Last release diff
 
-No changes since `v2.0.55`
+No changes since `v2.0.56`
 
 ## Recent tags
 
+- `v2.0.56`
 - `v2.0.55`
 - `v2.0.54`
 - `v2.0.53`
@@ -147,7 +240,6 @@ No changes since `v2.0.55`
 - `v2.0.49`
 - `v2.0.48`
 - `v2.0.47`
-- `v2.0.46`
 
 ## File tree (src/)
 
@@ -168,7 +260,7 @@ src/
 |   +--   697 en.json
 |   +--   697 ru.json
 +-- platform/
-|   +--    58 browser.ts
+|   +--    59 browser.ts
 |   +--   118 http.ts
 |   +--    29 index.ts
 +-- services/
@@ -201,7 +293,7 @@ src/
 |   +--  1732 oracle.ts
 |   +--   435 pull-refresh.ts
 |   +--   331 risk.ts
-|   +--   458 scanner.ts
+|   +--   535 scanner.ts
 |   +--  1015 screens.ts
 |   +--   640 settings.ts
 |   +--   292 splash.ts
@@ -930,11 +1022,12 @@ wCall
 - `api.mexc.com` (in `candles.ts`)
 - `api.minerstat.com` (in `mining.ts`)
 - `api.qrserver.com` (in `terms.ts`)
+- `assets.coincap.io` (in `scanner.ts`)
 - `bingx.com` (in `hub.ts`)
 - `cdn.jsdelivr.net` (in `scanner.ts`)
 - `cointelegraph.com` (in `hub.ts`)
 - `dash-rpc.publicnode.com` (in `dash.ts`)
-- `essamamdani.github.io` (in `screens.ts`)
+- `essamamdani.github.io` (in `scanner.ts`)
 - `fapi.binance.com` (in `funding.ts`)
 - `generativelanguage.googleapis.com` (in `ai.ts`)
 - `github.com` (in `themes.ts`)
@@ -1024,6 +1117,7 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 
 ## Release history (last 15 commits)
 
+- eb54195  2026-11-29  chore(release): v2.0.56
 - 5d1bdc9  2026-11-27  chore(release): v2.0.55
 - 119ff83  2026-11-27  chore(release): v2.0.54
 - 3f4d8d5  2026-11-25  chore(release): v2.0.53
@@ -1038,7 +1132,6 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 - a5c5811  2026-11-21  chore(release): v2.0.44
 - e180104  2026-11-21  chore(release): v2.0.43
 - 1324cfa  2026-11-20  chore(release): v2.0.42
-- 9c9eb58  2026-11-20  chore(release): v2.0.41
 
 ---
 
