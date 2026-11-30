@@ -1,8 +1,8 @@
 # NEBULA Oracle Terminal - Project Map
 
 > **Auto-generated** by `scripts/release.ps1` / `scripts/context.ps1`
-> Version: **2.0.57** | Branch: `main` | Commit: `eb54195`
-> Generated: 2026-11-29 19:12
+> Version: **2.0.58** | Branch: `main` | Commit: `b24c589`
+> Generated: 2026-11-30 16:45
 
 ---
 
@@ -38,16 +38,36 @@ One codebase, three platforms: Web / Android (Capacitor) / Windows (Tauri).
 ## Stats
 
 - TypeScript files in `src/`: 62
-- Total LOC in `src/`: 21589
-- Bundle (`dist/`): 63 files, 1013.9 KB
+- Total LOC in `src/`: 22029
+- Bundle (`dist/`): 63 files, 1039.6 KB
 
 ## Consistency check
 
-- `package.json` version: **2.0.57**
-- Last git tag: `v2.0.56`
+- `package.json` version: **2.0.58**
+- Last git tag: `v2.0.57`
 - Status: **DRIFT** (package.json != last tag)
 
 ## Recent changes
+
+### `b24c589` - 2026-11-29 - chore(release): v2.0.57
+
+Files:
+- `PROJECT_MAP.md`
+- `README.md`
+- `android/app/build.gradle`
+- `android/app/src/main/res/values/ic_launcher_background.xml`
+- `assets/logo-android-1024.png`
+- `index.html`
+- `package-lock.json`
+- `package.json`
+- `public/favicon-16x16.png`
+- `public/favicon-32x32.png`
+- `public/favicon.ico`
+- `src-tauri/Cargo.lock`
+- `src-tauri/Cargo.toml`
+- `src-tauri/tauri.conf.json`
+- `src/platform/browser.ts`
+- `src/ui/scanner.ts`
 
 ### `eb54195` - 2026-11-29 - chore(release): v2.0.56
 
@@ -209,27 +229,13 @@ Files:
 - `src-tauri/Cargo.toml`
 - `src-tauri/tauri.conf.json`
 
-### `325b55b` - 2026-11-23 - chore(release): v2.0.52
-
-Files:
-- `PROJECT_MAP.md`
-- `README.md`
-- `android/app/build.gradle`
-- `index.html`
-- `package-lock.json`
-- `package.json`
-- `public/styles/new-skin.css`
-- `src-tauri/Cargo.lock`
-- `src-tauri/Cargo.toml`
-- `src-tauri/tauri.conf.json`
-- `src/locales/auto-en.json`
-
 ## Last release diff
 
-No changes since `v2.0.56`
+No changes since `v2.0.57`
 
 ## Recent tags
 
+- `v2.0.57`
 - `v2.0.56`
 - `v2.0.55`
 - `v2.0.54`
@@ -239,7 +245,6 @@ No changes since `v2.0.56`
 - `v2.0.50`
 - `v2.0.49`
 - `v2.0.48`
-- `v2.0.47`
 
 ## File tree (src/)
 
@@ -256,7 +261,7 @@ src/
 |   +--    42 info.ts
 +-- locales/
 |   +--   697 .i18n-lock.json
-|   +--   602 auto-en.json
+|   +--   625 auto-en.json
 |   +--   697 en.json
 |   +--   697 ru.json
 +-- platform/
@@ -288,13 +293,13 @@ src/
 |   +--   409 init.ts
 |   +--   247 learning.ts
 |   +--    76 market.ts
-|   +--   500 master-signal.ts
+|   +--   503 master-signal.ts
 |   +--   115 mining.ts
 |   +--  1732 oracle.ts
 |   +--   435 pull-refresh.ts
 |   +--   331 risk.ts
 |   +--   535 scanner.ts
-|   +--  1015 screens.ts
+|   +--  1452 screens.ts
 |   +--   640 settings.ts
 |   +--   292 splash.ts
 |   +--   149 terms.ts
@@ -776,6 +781,11 @@ Files that handle secrets, money, or auth. **Do not modify without backup.**
 - initRadarMenu()
 - openBacktestSheet()
 - runBacktestUI()
+- saveCoinStatsApiKey()
+- fetchFreeCryptoNews()
+- openNewsArticleWindow()
+- openNewsListWindow()
+- initCryptoNewsFeed()
 - loadBTC (const)
 
 ### `src/ui/settings.ts`
@@ -962,9 +972,9 @@ computeRiskSnapshot, injectRiskHelpBtn, renderRiskCenter, showRiskHelp
 
 initAutocomplete, pickCoin, removeFav, renderFavorites, runScanner, suggestPick, toggleFavCurrent, updateStarButton
 
-### `src/ui/screens.ts` (20)
+### `src/ui/screens.ts` (25)
 
-_currentDemoPlan, applyStaticTranslations, cancelDemoOrder, closeBtcOutlook, closeSheet, enterDemoMode, exitDemoMode, initRadarMenu, loadActiveCoinCard, loadBTC, openBacktestSheet, openBtcOutlook, openSheet, renderDemoPlan, resetDemo, runBacktestUI, setDemoAmount, setLanguage, switchHomeTab, switchTab
+_currentDemoPlan, applyStaticTranslations, cancelDemoOrder, closeBtcOutlook, closeSheet, enterDemoMode, exitDemoMode, fetchFreeCryptoNews, initCryptoNewsFeed, initRadarMenu, loadActiveCoinCard, loadBTC, openBacktestSheet, openBtcOutlook, openNewsArticleWindow, openNewsListWindow, openSheet, renderDemoPlan, resetDemo, runBacktestUI, saveCoinStatsApiKey, setDemoAmount, setLanguage, switchHomeTab, switchTab
 
 ### `src/ui/settings.ts` (17)
 
@@ -1025,6 +1035,8 @@ wCall
 - `assets.coincap.io` (in `scanner.ts`)
 - `bingx.com` (in `hub.ts`)
 - `cdn.jsdelivr.net` (in `scanner.ts`)
+- `coindesk.com` (in `screens.ts`)
+- `coinstats.app` (in `screens.ts`)
 - `cointelegraph.com` (in `hub.ts`)
 - `dash-rpc.publicnode.com` (in `dash.ts`)
 - `essamamdani.github.io` (in `scanner.ts`)
@@ -1033,11 +1045,13 @@ wCall
 - `github.com` (in `themes.ts`)
 - `learn.bybit.com` (in `hub.ts`)
 - `nebula-oracle.duckdns.org` (in `config.ts`)
+- `openapiv1.coinstats.app` (in `screens.ts`)
 - `p2p.binance.com` (in `init.ts`)
 - `rapira.exchange` (in `hub.ts`)
 - `raw.githubusercontent.com` (in `themes.ts`)
 - `shared.eu-central-1.getblock.io` (in `diagnostics.ts`)
 - `t.me` (in `pro.ts`)
+- `translate.googleapis.com` (in `screens.ts`)
 - `twitter.com` (in `btc-outlook.ts`)
 - `whattomine.com` (in `init.ts`)
 - `whitebird.io` (in `hub.ts`)
@@ -1046,6 +1060,7 @@ wCall
 - `www.binance.com` (in `hub.ts`)
 - `www.bybit.com` (in `hub.ts`)
 - `www.cbr-xml-daily.ru` (in `market.ts`)
+- `www.coindesk.com` (in `screens.ts`)
 - `www.coingecko.com` (in `hub.ts`)
 - `www.dashcentral.org` (in `dash.ts`)
 - `www.gate.io` (in `hub.ts`)
@@ -1097,9 +1112,9 @@ demoHistory: []
 
 Critical list: ticker, chart-container, chart-stats, tf-bar, verdict, verdict-title, verdict-text, plan-card, agent-card, whale-card, dash-section, dash-network-content, screen-home, screen-pro, screen-scanner, sheet, sheet-overlay, sheet-title, sheet-body, toast-wrap, app-lock-overlay, al-input, al-submit
 
-All IDs in index.html (266 total):
+All IDs in index.html (272 total):
 
-about-build, about-can, about-features-list, about-feedback, about-feedback-desc, about-overlay, about-plat-and, about-platforms, about-platforms-list, about-plat-web, about-plat-win, about-security, about-security-desc, about-tech, about-title, about-version, about-warn, about-what, about-what-desc, about-who, about-who-desc, agent-card, agent-content, ai-cmd-input, ai-cmd-result, ai-cmd-run, ai-deposit, ai-panel-agent, ai-panel-insight, al-biometric, al-confirm-row, al-desc, al-error, al-input, al-input2, al-reset, al-submit, al-title, app-lock-overlay, assets-list, brand-pro-btn, brand-pro-btn-pc, brand-text, brand-text-pc, btc-advice, btc-change, btc-drop, btc-fullname, btc-outlook-content, btc-outlook-inline, btc-outlook-modal, btc-outlook-overlay, btc-price, btc-rebound, btc-rsi, btc-spark, btc-trend, chart-container, chart-stats, coin-logo-container, coin-logo-img, confluence-card, confluence-content, dash-network-content, dash-network-status, dash-section, demo-balance-free, demo-balance-invested, demo-balance-pnl, demo-empty-oracle, demo-empty-orders, demo-exit-btn, demo-oracle-content, demo-orders-list, demo-panel, demo-reset-btn, demo-ticker, demo-ticker-suggest, demo-ticker-summary, diag-body, diag-overlay, diag-title, fav-count, fav-list, fav-market-header, fmh-alt, fmh-alt-ring, fmh-alt-text, fmh-cmc20, fmh-cmc20-bar, fmh-cmc20-change, fmh-fng, fmh-fng-ring, fmh-fng-text, fmh-mcap, fmh-mcap-bar, fmh-mcap-change, habits-win-3, habits-win-6, home-fav-content, home-main-content, i-bell, i-bolt, i-brain, i-chart, i-clock, i-demo, i-flask, i-globe, i-info, i-language, i-oracle, i-play, i-pulse, i-refresh, i-scan, i-search, i-settings, i-shield, i-star, i-star-fill, i-target, i-trending, i-wallet, i-whale, lamp-agent, lamp-dash, lamp-oracle, lamp-plan, lamp-tf, lamp-walls, lamp-whale, lamp-xray, lbl-agent, lbl-ai-agent-hint, lbl-ai-deposit, lbl-ai-mode-agent, lbl-ai-mode-insight, lbl-ai-run, lbl-assets, lbl-btc-outlook, lbl-confluence, lbl-demo-free, lbl-demo-invested, lbl-demo-oracle-plan, lbl-demo-pnl, lbl-demo-virtual-trades, lbl-drop, lbl-fav, lbl-fmh-alt, lbl-fmh-cmc20, lbl-fmh-fng, lbl-fmh-mcap, lbl-monitor, lbl-oracle-analogs, lbl-oracle-analyze, lbl-oracle-edit, lbl-oracle-edit-hint, lbl-oracle-name, lbl-oracle-profile, lbl-oracle-recent, lbl-oracle-refresh, lbl-oracle-refresh-hint, lbl-oracle-stats, lbl-oracle-status, lbl-plan, lbl-port-pnl, lbl-port-sync, lbl-port-total, lbl-rebound, lbl-scan-acc, lbl-trend, lbl-walls, lbl-whale, lbl-white-paper, lbl-xray, main-brand, main-brand-pc, main-nav, master-signal-card, master-signal-content, monitor-content, monitor-panel, mon-price, mon-sym, nav-exchange, nav-fav, nav-home, nav-hub, nav-oracle, nav-portfolio, nav-pro, nav-risk, nav-scanner, nebula-ad-dots, nebula-ad-stand, nebula-ad-track, nebula-splash, oracle-analogs-card, oracle-analogs-content, oracle-analogs-empty, oracle-habits-card, oracle-habits-content, oracle-profile-content, oracle-recent-content, oracle-stats-content, oracle-ticker-hint, plan-card, plan-content, port-pnl, port-rate, port-total, port-total-rub, pro-content, pro-expiry-text, radar-center-orb, radar-hub, radar-items, radar-laser-line, radar-learning, radar-market, radar-orders, radar-overlay, radar-portfolio, radar-risk, radar-trigger, radar-trigger-wrap, risk-content, risk-page-title-text, rt-core-text, scan-list, scan-status, screen-fav, screen-home, screen-oracle, screen-portfolio, screen-pro, screen-risk, screen-scanner, sheet, sheet-body, sheet-overlay, sheet-title, splash-loader-bar, splash-stars-canvas, splash-status, tauri-titlebar, tb-close, tb-max, tb-min, terms-overlay, terms-title, tf-bar, ticker, ticker-suggest, toast-wrap, verdict, verdict-text, verdict-title, walls-card, walls-content, whale-card, whale-content, whale-status-badge, xray-card, xray-content
+about-build, about-can, about-features-list, about-feedback, about-feedback-desc, about-overlay, about-plat-and, about-platforms, about-platforms-list, about-plat-web, about-plat-win, about-security, about-security-desc, about-tech, about-title, about-version, about-warn, about-what, about-what-desc, about-who, about-who-desc, agent-card, agent-content, ai-cmd-input, ai-cmd-result, ai-cmd-run, ai-deposit, ai-panel-agent, ai-panel-insight, al-biometric, al-confirm-row, al-desc, al-error, al-input, al-input2, al-reset, al-submit, al-title, app-lock-overlay, assets-list, brand-pro-btn, brand-pro-btn-pc, brand-text, brand-text-pc, btc-advice, btc-change, btc-drop, btc-fullname, btc-outlook-content, btc-outlook-inline, btc-outlook-modal, btc-outlook-overlay, btc-price, btc-rebound, btc-rsi, btc-spark, btc-trend, chart-container, chart-stats, coin-logo-container, coin-logo-img, confluence-card, confluence-content, dash-network-content, dash-network-status, dash-section, demo-balance-free, demo-balance-invested, demo-balance-pnl, demo-empty-oracle, demo-empty-orders, demo-exit-btn, demo-oracle-content, demo-orders-list, demo-panel, demo-reset-btn, demo-ticker, demo-ticker-suggest, demo-ticker-summary, diag-body, diag-overlay, diag-title, fav-count, fav-list, fav-market-header, fmh-alt, fmh-alt-ring, fmh-alt-text, fmh-cmc20, fmh-cmc20-bar, fmh-cmc20-change, fmh-fng, fmh-fng-ring, fmh-fng-text, fmh-mcap, fmh-mcap-bar, fmh-mcap-change, habits-win-3, habits-win-6, home-fav-content, home-main-content, i-bell, i-bolt, i-brain, i-chart, i-clock, i-demo, i-flask, i-globe, i-info, i-language, i-market, i-oracle, i-play, i-pulse, i-refresh, i-scan, i-search, i-settings, i-shield, i-star, i-star-fill, i-swap, i-target, i-trending, i-wallet, i-whale, lamp-agent, lamp-dash, lamp-oracle, lamp-plan, lamp-tf, lamp-walls, lamp-whale, lamp-xray, lbl-agent, lbl-ai-agent-hint, lbl-ai-deposit, lbl-ai-mode-agent, lbl-ai-mode-insight, lbl-ai-run, lbl-assets, lbl-btc-outlook, lbl-confluence, lbl-demo-free, lbl-demo-invested, lbl-demo-oracle-plan, lbl-demo-pnl, lbl-demo-virtual-trades, lbl-drop, lbl-fav, lbl-fmh-alt, lbl-fmh-cmc20, lbl-fmh-fng, lbl-fmh-mcap, lbl-monitor, lbl-oracle-analogs, lbl-oracle-analyze, lbl-oracle-edit, lbl-oracle-edit-hint, lbl-oracle-name, lbl-oracle-profile, lbl-oracle-recent, lbl-oracle-refresh, lbl-oracle-refresh-hint, lbl-oracle-stats, lbl-oracle-status, lbl-plan, lbl-port-pnl, lbl-port-sync, lbl-port-total, lbl-rebound, lbl-scan-acc, lbl-trend, lbl-walls, lbl-whale, lbl-white-paper, lbl-xray, main-brand, main-brand-pc, main-nav, master-signal-card, master-signal-content, monitor-content, monitor-panel, mon-price, mon-sym, nav-exchange, nav-fav, nav-home, nav-hub, nav-oracle, nav-portfolio, nav-pro, nav-risk, nav-scanner, nebula-ad-dots, nebula-ad-stand, nebula-ad-track, nebula-news-pc, nebula-news-pc-text, nebula-splash, nebulaWaveFill1, nebulaWaveFill2, nebulaWaveStroke, oracle-analogs-card, oracle-analogs-content, oracle-analogs-empty, oracle-habits-card, oracle-habits-content, oracle-profile-content, oracle-recent-content, oracle-stats-content, oracle-ticker-hint, plan-card, plan-content, port-pnl, port-rate, port-total, port-total-rub, pro-content, pro-expiry-text, radar-center-orb, radar-hub, radar-items, radar-laser-line, radar-learning, radar-market, radar-orders, radar-overlay, radar-portfolio, radar-risk, radar-trigger, radar-trigger-wrap, risk-content, risk-page-title-text, scan-list, scan-status, screen-fav, screen-home, screen-oracle, screen-portfolio, screen-pro, screen-risk, screen-scanner, sheet, sheet-body, sheet-overlay, sheet-title, splash-loader-bar, splash-stars-canvas, splash-status, tauri-titlebar, tb-close, tb-max, tb-min, terms-overlay, terms-title, tf-bar, ticker, ticker-suggest, toast-wrap, verdict, verdict-text, verdict-title, walls-card, walls-content, whale-card, whale-content, whale-status-badge, xray-card, xray-content
 
 ## Key dependencies
 
@@ -1117,6 +1132,7 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 
 ## Release history (last 15 commits)
 
+- b24c589  2026-11-29  chore(release): v2.0.57
 - eb54195  2026-11-29  chore(release): v2.0.56
 - 5d1bdc9  2026-11-27  chore(release): v2.0.55
 - 119ff83  2026-11-27  chore(release): v2.0.54
@@ -1131,7 +1147,6 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 - f36ff8e  2026-11-21  chore(release): v2.0.45
 - a5c5811  2026-11-21  chore(release): v2.0.44
 - e180104  2026-11-21  chore(release): v2.0.43
-- 1324cfa  2026-11-20  chore(release): v2.0.42
 
 ---
 

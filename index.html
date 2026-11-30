@@ -154,15 +154,34 @@
   </symbol>
 
   <!-- Глобус (хаб) -->
-  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="12" cy="12" r="10"/>
-    <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
-    <path d="M2 12h20"/>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9.5"/>
+    <ellipse cx="12" cy="12" rx="4.2" ry="9.5"/>
+    <path d="M2.8 9h18.4M2.8 15h18.4"/>
   </symbol>
 
-  <!-- Молния (ордера) -->
-  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+  <!-- Рынок (пульс / свечи) -->
+  <symbol id="i-market" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 3v18h18"/>
+    <path d="M7 14v3M7 9v2M12 10v7M12 6v2M17 12v5M17 7v3"/>
+    <rect x="5.5" y="11" width="3" height="3" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
+    <rect x="10.5" y="8" width="3" height="4" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
+    <rect x="15.5" y="10" width="3" height="3" rx="0.8" fill="currentColor" fill-opacity="0.22"/>
+  </symbol>
+
+  <!-- Ордера (слои / стек ордеров) -->
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="12 2 21 7 12 12 3 7 12 2" fill="currentColor" fill-opacity="0.18"/>
+    <polyline points="3 12 12 17 21 12"/>
+    <polyline points="3 17 12 22 21 17"/>
+  </symbol>
+
+  <!-- Обмен (свап) -->
+  <symbol id="i-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 10h13l-3.5-3.5"/>
+    <path d="M17 14H4l3.5 3.5"/>
+    <circle cx="6" cy="7" r="1.5" fill="currentColor" fill-opacity="0.3"/>
+    <circle cx="18" cy="17" r="1.5" fill="currentColor" fill-opacity="0.3"/>
   </symbol>
 
   <!-- Оракул (глаз) -->
@@ -196,6 +215,11 @@
       </div>
     </div>
     <div class="top-right">
+      <div class="nebula-news-ticker-pc hide-on-mobile" id="nebula-news-pc" title="Открыть ленту новостей">
+        <span class="news-dot"></span>
+        <span class="news-label">NEWS</span>
+        <span class="news-text" id="nebula-news-pc-text">Загрузка новостей...</span>
+      </div>
       <button class="chip cyan" onclick="openSettings()" title="Settings">
         <svg class="ico-sm"><use href="#i-settings"/></svg>
       </button>
@@ -211,6 +235,33 @@
 </header>
 
 <main class="screens">
+  <!-- Декоративные волны на фоне (в стиле сайта) -->
+  <div class="nebula-home-waves" aria-hidden="true">
+      <svg viewBox="0 0 1440 340" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="nebulaWaveFill1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.24"/>
+            <stop offset="48%" stop-color="#d4af37" stop-opacity="0.20"/>
+            <stop offset="100%" stop-color="#e11d48" stop-opacity="0.24"/>
+          </linearGradient>
+          <linearGradient id="nebulaWaveFill2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
+            <stop offset="52%" stop-color="#f59e0b" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#be123c" stop-opacity="0.16"/>
+          </linearGradient>
+          <linearGradient id="nebulaWaveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+            <stop offset="50%" stop-color="#e5c158" stop-opacity="0.50"/>
+            <stop offset="100%" stop-color="#fb7185" stop-opacity="0.45"/>
+          </linearGradient>
+        </defs>
+        <path d="M0,175 C240,115 440,235 720,175 C1000,115 1220,220 1440,165 L1440,340 L0,340 Z" fill="url(#nebulaWaveFill2)"/>
+        <path d="M0,215 C280,265 520,145 800,195 C1080,245 1260,155 1440,195 L1440,340 L0,340 Z" fill="url(#nebulaWaveFill1)"/>
+        <path d="M0,155 C260,105 490,220 760,165 C1030,110 1240,205 1440,150" fill="none" stroke="url(#nebulaWaveStroke)" stroke-width="1.1"/>
+        <path d="M0,195 C300,250 540,135 820,185 C1100,235 1270,145 1440,185" fill="none" stroke="url(#nebulaWaveStroke)" stroke-width="1.1" opacity="0.75"/>
+        <path d="M0,235 C240,190 510,275 790,225 C1070,175 1260,255 1440,215" fill="none" stroke="url(#nebulaWaveStroke)" stroke-width="0.9" opacity="0.55"/>
+      </svg>
+    </div>
 
   <section class="screen active" id="screen-home">
 
@@ -495,19 +546,25 @@
         <div class="nebula-ad-track" id="nebula-ad-track">
           <!-- Слайд 1: NEBULA PRO -->
           <div class="nebula-ad-slide" onclick="window.__nebulaAdSlideClick?.(0)">
-            <img src="/images/banner-1.jpg" alt="NEBULA PRO" class="nebula-ad-img" loading="lazy">
+            <img src="images/banner-1.jpg" alt="NEBULA PRO" class="nebula-ad-img" loading="lazy">
             <span class="nebula-ad-tag">NEBULA</span>
           </div>
 
           <!-- Слайд 2: Радар китов и стенки -->
           <div class="nebula-ad-slide" onclick="window.__nebulaAdSlideClick?.(1)">
-            <img src="/images/banner-2.jpg" alt="Радар китов и стенки" class="nebula-ad-img" loading="lazy">
+            <img src="images/banner-2.jpg" alt="Радар китов и стенки" class="nebula-ad-img" loading="lazy">
             <span class="nebula-ad-tag">PRO</span>
           </div>
 
-          <!-- Слайд 3: Партнёрам + нажимаемая зона «РАЗМЕСТИТЬ РЕКЛАМУ» -->
+          <!-- Слайд 3: NEBULA ECOSYSTEM -->
           <div class="nebula-ad-slide" onclick="window.__nebulaAdSlideClick?.(2)">
-            <img src="/images/banner-3.jpg" alt="NEBULA Партнёрам" class="nebula-ad-img" loading="lazy">
+            <img src="images/banner-3.jpg" alt="NEBULA ECOSYSTEM" class="nebula-ad-img" loading="lazy">
+            <span class="nebula-ad-tag">ECOSYSTEM</span>
+          </div>
+
+          <!-- Слайд 4: Партнёрам + невидимая кликабельная кнопка поверх нарисованной -->
+          <div class="nebula-ad-slide" onclick="window.__nebulaAdSlideClick?.(3)">
+            <img src="images/banner-4.jpg" alt="NEBULA Партнёрам" class="nebula-ad-img" loading="lazy">
             <span class="nebula-ad-tag">AD SLOT</span>
             <a
               href="https://t.me/VELOX_DEPIN"
@@ -524,6 +581,7 @@
           <button type="button" class="nebula-ad-dot active" aria-label="Слайд 1" onclick="window.__nebulaAdGoTo?.(0)"></button>
           <button type="button" class="nebula-ad-dot" aria-label="Слайд 2" onclick="window.__nebulaAdGoTo?.(1)"></button>
           <button type="button" class="nebula-ad-dot" aria-label="Слайд 3" onclick="window.__nebulaAdGoTo?.(2)"></button>
+          <button type="button" class="nebula-ad-dot" aria-label="Слайд 4" onclick="window.__nebulaAdGoTo?.(3)"></button>
         </div>
       </div>
 
@@ -769,8 +827,8 @@
   </button>
 
   <div class="radar-center-wrap" id="radar-trigger-wrap">
-    <button class="radar-trigger" id="radar-trigger">
-    <span class="rt-core" id="rt-core-text">NEBULA</span>
+    <button class="radar-trigger" id="radar-trigger" aria-label="NEBULA Menu">
+      <img src="titlebar-logo.png" alt="NEBULA" class="rt-logo-img" onerror="this.style.display='none'">
     </button>
   </div>
 
@@ -794,7 +852,7 @@
     <span class="lbl" id="nav-portfolio">Баланс</span>
   </button>
   <button class="nav-btn hide-on-mobile" onclick="openMarketPulse()">
-    <svg><use href="#i-globe"/></svg>
+    <svg><use href="#i-market"/></svg>
     <span class="lbl">Рынок</span>
   </button>
   
@@ -808,7 +866,7 @@
     <span class="lbl">Ордера</span>
   </button>
       <button class="nav-btn hide-on-mobile sidebar-exchange-btn" onclick="openExchangeMenu()">
-        <svg><use href="#i-bolt"/></svg>
+        <svg><use href="#i-swap"/></svg>
         <span class="lbl" id="nav-exchange">Обмен</span>
       </button>
       
@@ -832,55 +890,49 @@
   </svg>
 
   <div class="radar-items-container" id="radar-items">
+    <!-- ВЕРХНИЙ 3D-БАР: АНАЛИЗ И РЫНОК -->
+    <div class="radar-item" data-ring="top" data-action="func" data-value="openMarketPulse">
+      <div class="radar-icon-wrap" style="color:var(--amber);"><svg><use href="#i-market"/></svg></div>
+      <span class="radar-label" id="radar-market">Рынок</span>
+    </div>
 
-      <!-- 0 deg (Центр верх) -->
-    <div class="radar-item" data-action="func" data-value="openCryptoHub">
+    <div class="radar-item" data-ring="top" data-action="func" data-value="openCryptoHub">
       <div class="radar-icon-wrap" style="color:var(--cyan);"><svg><use href="#i-globe"/></svg></div>
       <span class="radar-label" id="radar-hub">Хаб</span>
     </div>
 
-    <!-- 0 deg -->
-    <div class="radar-item" data-action="func" data-value="openMarketPulse">
-      <div class="radar-icon-wrap" style="color:var(--amber);"><svg><use href="#i-globe"/></svg></div>
-      <span class="radar-label" id="radar-market">Рынок</span>
-    </div>
-
-    <!-- 120 deg -->
-    <div class="radar-item" data-action="tab" data-value="risk">
+    <div class="radar-item" data-ring="top" data-action="tab" data-value="risk">
       <div class="radar-icon-wrap" style="color:var(--coral);"><svg><use href="#i-shield"/></svg></div>
       <span class="radar-label" id="radar-risk">Риски</span>
     </div>
 
-    <!-- 180 deg -->
-    <div class="radar-item" data-action="tab" data-value="portfolio">
-      <div class="radar-icon-wrap" style="color:var(--cyan);"><svg><use href="#i-wallet"/></svg></div>
-      <span class="radar-label" id="radar-portfolio">Баланс</span>
+    <div class="radar-item" data-ring="top" data-action="tab" data-value="fav">
+      <div class="radar-icon-wrap" style="color:var(--amber);"><svg><use href="#i-star"/></svg></div>
+      <span class="radar-label">Избранное</span>
     </div>
 
-    <!-- 240 deg -->
-    <div class="radar-item" data-action="func" data-value="openOrdersSheet">
-      <div class="radar-icon-wrap" style="color:var(--violet);"><svg><use href="#i-bolt"/></svg></div>
-      <span class="radar-label" id="radar-orders">Ордера</span>
-    </div>
-
-    <!-- 300 deg -->
-    <div class="radar-item" data-action="func" data-value="openLearning">
+    <div class="radar-item" data-ring="top" data-action="func" data-value="openLearning">
       <div class="radar-icon-wrap" style="color:var(--mint);"><svg><use href="#i-brain"/></svg></div>
       <span class="radar-label" id="radar-learning">Обучение</span>
     </div>
 
-    <!-- ДОБАВЛЯЕМ: Избранное, Обмен, Демо -->
-    <div class="radar-item" data-action="tab" data-value="fav">
-      <div class="radar-icon-wrap" style="color:var(--amber);"><svg><use href="#i-star"/></svg></div>
-      <span class="radar-label">Избранное</span>
+    <!-- НИЖНИЙ 3D-БАР: ТОРГОВЛЯ И СЕРВИСЫ -->
+    <div class="radar-item" data-ring="bottom" data-action="tab" data-value="portfolio">
+      <div class="radar-icon-wrap" style="color:var(--cyan);"><svg><use href="#i-wallet"/></svg></div>
+      <span class="radar-label" id="radar-portfolio">Баланс</span>
     </div>
-    
-    <div class="radar-item" data-action="func" data-value="openExchangeMenu">
-      <div class="radar-icon-wrap" style="color:var(--cyan);"><svg><use href="#i-bolt"/></svg></div>
+
+    <div class="radar-item" data-ring="bottom" data-action="func" data-value="openOrdersSheet">
+      <div class="radar-icon-wrap" style="color:var(--violet);"><svg><use href="#i-bolt"/></svg></div>
+      <span class="radar-label" id="radar-orders">Ордера</span>
+    </div>
+
+    <div class="radar-item" data-ring="bottom" data-action="func" data-value="openExchangeMenu">
+      <div class="radar-icon-wrap" style="color:var(--cyan);"><svg><use href="#i-swap"/></svg></div>
       <span class="radar-label">Обмен</span>
     </div>
-    
-    <div class="radar-item" data-action="func" data-value="enterDemoMode">
+
+    <div class="radar-item" data-ring="bottom" data-action="func" data-value="enterDemoMode">
       <div class="radar-icon-wrap" style="color:var(--violet);"><svg><use href="#i-demo"/></svg></div>
       <span class="radar-label">Демо</span>
     </div>
@@ -921,7 +973,7 @@
     <div class="about-hero">
       <img src="titlebar-logo.png" alt="NEBULA" onerror="this.style.display='none'" style="width: 80px; height: 80px; object-fit: contain; margin-bottom: 10px;">
       <h2>NEBULA</h2>
-      <div class="ver">ORACLE · TRADING TERMINAL · v2.0.57</div>
+      <div class="ver">ORACLE · TRADING TERMINAL · v2.0.58</div>
     </div>
 
     <div class="terms-body">
@@ -957,7 +1009,7 @@
 
       <h4 id="about-version">Версия и сборка</h4>
       <p style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);line-height:1.8;">
-        NEBULA Oracle Terminal · <b style="color:var(--cyan)">v2.0.57</b><br>
+        NEBULA Oracle Terminal · <b style="color:var(--cyan)">v2.0.58</b><br>
         <span id="about-build">Сборка: Tauri (Windows) + Capacitor (Android) + Web</span><br>
         Идентификатор: <code style="font-size:10px;">com.nebula.oracle</code>
       </p>

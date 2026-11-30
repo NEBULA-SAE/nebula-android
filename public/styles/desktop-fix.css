@@ -55,8 +55,8 @@
   .screens { left: 240px !important; }
 
   .screen {
-    padding-top: 116px !important;
-    padding-bottom: 40px !important;
+    padding-top: 16px !important;
+    padding-bottom: 64px !important;
     padding-left: 32px !important;
     padding-right: 32px !important;
     contain: none !important;
@@ -71,9 +71,10 @@
     margin: 0 auto !important; 
     /* display: block удален! */
   }
-  #screen-home > * { 
-    /* width: 100% — УДАЛЕНО, чтобы карточки не растягивались в колонку */
-    margin-bottom: 0 !important; 
+  #screen-home > * {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin-bottom: 0 !important;
   }
 
   .card, .chart-card { contain: none !important; }

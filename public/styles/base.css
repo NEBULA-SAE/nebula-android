@@ -3,7 +3,7 @@ html, body {
   margin:0; padding:0; min-height: 100dvh; height: 100dvh;
   font-family:'Inter',system-ui,sans-serif; font-size: 14px; line-height: 1.5;
   color: var(--tx); background: var(--void);
-  overflow: hidden; overscroll-behavior: none; -webkit-font-smoothing: antialiased;
+  overflow: hidden; overscroll-behavior: auto; -webkit-font-smoothing: antialiased;
 }
 body::before {
   content:'';

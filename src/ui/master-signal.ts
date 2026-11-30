@@ -404,7 +404,7 @@ if (typeof document !== 'undefined') {
 
 // ─── РЕКЛАМНЫЙ СТЕНД В ФУТЕРЕ (АВТОЛИСТАНИЕ + СВАЙП + КЛИКИ) ───
 
-const AD_TOTAL_SLIDES = 3;
+const AD_TOTAL_SLIDES = 4;
 const AD_INTERVAL_MS = 6000;
 let _adIndex = 0;
 let _adTimer: ReturnType<typeof setInterval> | null = null;
@@ -478,7 +478,10 @@ function initFooterAdStand(): void {
     } else if (idx === 1) {
       document.getElementById('whale-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } else if (idx === 2) {
-      const cta = stand.querySelector('.nebula-ad-cta-hit') as HTMLAnchorElement | null;
+      (window as any).openWhitePaper?.();
+    } else if (idx === 3) {
+      const slide = stand.querySelectorAll('.nebula-ad-slide')[3] as HTMLElement | undefined;
+      const cta = slide?.querySelector('.nebula-ad-cta-hit') as HTMLAnchorElement | null;
       if (cta?.href && !cta.href.includes('твой_ник')) {
         window.open(cta.href, '_blank', 'noopener,noreferrer');
       } else {

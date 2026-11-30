@@ -236,32 +236,51 @@ body.skin-active #brand-pro-btn-pc {
     justify-content: space-around !important;
   }
 
-  /* 2. ПУЗЫРЬ NEBULA (Возвращаем, но делаем плоским и зеленым) */
+  /* 2. ЛОГОТИП NEBULA В НИЖНЕЙ ПАНЕЛИ (БЕЗ КРУГА И ОРЕОЛОВ) */
   body.skin-active .radar-center-wrap {
     display: flex !important;
-    margin-top: -20px !important; /* Чуть приподнимаем над панелью */
+    align-items: center !important;
+    justify-content: center !important;
+    margin-top: -14px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
   }
 
   body.skin-active .radar-trigger {
-    background: var(--skin-surface) !important;
-    border: 2px solid var(--skin-accent) !important; /* Зеленая рамка */
-    box-shadow: none !important; /* Убираем свечение */
-    width: 64px !important;
-    height: 64px !important;
-    border-radius: 50% !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
-  body.skin-active .rt-core {
-    color: var(--skin-accent) !important; /* Зеленый текст */
-    text-shadow: none !important; /* Убираем тень текста */
-    font-family: 'Space Grotesk', sans-serif !important;
-    font-weight: 800 !important;
+  body.skin-active .radar-trigger::before,
+  body.skin-active .radar-trigger::after {
+    display: none !important;
   }
-  
-  /* Эффект при нажатии (легкое уменьшение, как в Spotify) */
+
+  body.skin-active .rt-logo-img {
+    width: 48px !important;
+    height: 48px !important;
+    object-fit: contain !important;
+    display: block !important;
+    pointer-events: none !important;
+  }
+
+  body.skin-active .radar-trigger {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+
+  body.skin-active .radar-trigger:hover,
   body.skin-active .radar-trigger:active {
-    transform: scale(0.92) !important;
-    background: rgba(29, 185, 84, 0.1) !important;
+    transform: translateY(-6px) scale(1.04) !important;
+    background: transparent !important;
   }
 
   /* 3. Кнопки в нижнем меню */
@@ -308,9 +327,9 @@ body.skin-active .splash {
   pointer-events: none !important;
 }
 
-/* Даем карточке чуть больше воздуха сверху, так как вкладок больше нет */
+/* Убираем лишний верхний отступ на главном экране */
 body.skin-active #screen-home {
-  padding-top: calc(var(--safe-top) + var(--topbar-h) + 16px) !important;
+  padding-top: 4px !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -874,8 +893,8 @@ body.skin-active .top-bar {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    padding: 16px 24px !important;
-    height: 80px !important;
+    padding: 8px 24px !important;
+    height: 56px !important;
   }
 
   /* Прячем обертки на ПК, чтобы выстроить в одну линию */
@@ -912,14 +931,25 @@ body.skin-active .top-bar {
     margin-left: auto !important;
   }
 
-  /* Шестеренка */
+  /* Шестеренка и новости меняем местами на ПК */
+  body.skin-active .top-bar .top-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
   body.skin-active .top-right .chip.cyan {
+    order: 1 !important;
     width: 48px !important;
     height: 48px !important;
     border-radius: 8px !important;
     background: var(--skin-surface) !important;
     border: 1px solid var(--skin-border) !important;
     color: var(--skin-mut) !important;
+  }
+
+  body.skin-active .nebula-news-ticker-pc {
+    order: 2 !important;
   }
 }
 
@@ -1047,24 +1077,27 @@ body.skin-active .top-bar {
     color: var(--skin-accent) !important;
   }
 
-  /* Центральный пузырь NEBULA */
+  /* Центральная кнопка-логотип NEBULA без круга */
   body.skin-active .radar-center-wrap {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 60px !important;
-    height: 60px !important;
+    width: 54px !important;
+    height: 54px !important;
     flex-shrink: 0 !important;
-    margin: 0 5px !important;
+    margin: 0 4px !important;
     position: relative !important;
-    top: -15px !important; 
+    top: -10px !important;
     z-index: 101 !important;
+    background: transparent !important;
+    border: none !important;
   }
   body.skin-active .radar-trigger {
-    width: 60px !important;
-    height: 60px !important;
-    border: 2px solid var(--skin-accent) !important;
-    background: var(--skin-bg) !important;
+    width: 54px !important;
+    height: 54px !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
   }
 
   /* ─── 2. КАРТОЧКА DASH (СТАТЫ В СТРОКУ) ─── */
@@ -2266,22 +2299,66 @@ body.skin-active .bottom-nav > .nav-btn[onclick*="enterDemoMode"] {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   3D-ОРБИТАЛЬНОЕ МЕНЮ (ТОЛЬКО МОБИЛКА < 1024px)
+   ВОЛНЫ НА ГЛАВНОМ ЭКРАНЕ (#screen-home) — БЕЗ ОБРЕЗАННЫХ КРАЁВ
+   ═══════════════════════════════════════════════════════════════ */
+
+body.skin-active .nebula-home-waves {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 220px;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.78;
+  -webkit-mask-image:
+    linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 12%, rgba(0, 0, 0, 1) 88%, rgba(0, 0, 0, 0) 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.65) 55%, rgba(0, 0, 0, 0) 100%),
+    linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 12%, rgba(0, 0, 0, 1) 88%, rgba(0, 0, 0, 0) 100%);
+  mask-composite: intersect;
+}
+
+@media (min-width: 1024px) {
+  body.skin-active .nebula-home-waves {
+    padding-left: 240px;
+    height: 250px;
+  }
+}
+
+body.skin-active .nebula-home-waves svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+body.skin-active #home-main-content,
+body.skin-active #home-fav-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   3D-ОРБИТАЛЬНОЕ МЕНЮ В СТИЛЕ ЛОГОТИПА (БЕЗ МЕРЦАНИЙ)
    ═══════════════════════════════════════════════════════════════ */
 @media (max-width: 1023px) {
   body.skin-active .radar-overlay.orbital-mode {
     position: fixed !important;
     inset: 0 !important;
-    background: radial-gradient(circle at 50% 58%, rgba(20, 26, 38, 0.84) 0%, rgba(8, 8, 12, 0.94) 75%) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
+    background: radial-gradient(circle at 50% 44%, rgba(16, 20, 28, 0.94) 0%, rgba(6, 7, 10, 0.98) 78%) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
     z-index: 9990 !important;
     touch-action: none !important;
     user-select: none !important;
     overflow: hidden !important;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.25s ease !important;
+    transition: opacity 0.2s ease !important;
   }
 
   body.skin-active .radar-overlay.orbital-mode.open {
@@ -2289,12 +2366,11 @@ body.skin-active .bottom-nav > .nav-btn[onclick*="enterDemoMode"] {
     pointer-events: auto !important;
   }
 
-  /* Прячем старую лазерную линию */
   body.skin-active .radar-overlay.orbital-mode .radar-laser-line {
     display: none !important;
   }
 
-/* Наклонный 3D-трек и динамическое свечение */
+  /* 3D-платформа орбиты с металлическим ободом (бирюза · золото · рубин) */
   body.skin-active .orbital-rings {
     position: absolute;
     left: 50%;
@@ -2305,53 +2381,23 @@ body.skin-active .bottom-nav > .nav-btn[onclick*="enterDemoMode"] {
   }
 
   body.skin-active .orbital-stage-glow {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 260px;
-    height: 180px;
-    transform: translate(-50%, -35%);
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--hud-accent, #5ecbff) 0%, transparent 70%);
-    opacity: 0.16;
-    filter: blur(36px);
-    transition: background 0.35s ease;
+    display: none !important;
   }
 
-  body.skin-active .orbital-track-3d {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 316px;
-    height: 112px;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 0 24px rgba(94, 203, 255, 0.12), inset 0 0 24px rgba(94, 203, 255, 0.06);
-  }
-
+  body.skin-active .orbital-track-3d,
   body.skin-active .orbital-track-3d-inner {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 220px;
-    height: 76px;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    border: 1px dashed rgba(94, 203, 255, 0.16);
+    display: none !important;
   }
 
-  /* Контейнер планет */
   body.skin-active .radar-overlay.orbital-mode .radar-items-container {
     position: absolute !important;
     left: 50% !important;
-    top: 44% !important;
+    top: 46% !important;
     width: 0 !important;
     height: 0 !important;
     transform: none !important;
   }
 
-  /* Отдельная планета (стеклянный 3D-диск) */
   body.skin-active .radar-overlay.orbital-mode .radar-item {
     position: absolute !important;
     left: 0 !important;
@@ -2359,7 +2405,8 @@ body.skin-active .bottom-nav > .nav-btn[onclick*="enterDemoMode"] {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    width: 76px !important;
+    gap: 6px !important;
+    width: 84px !important;
     margin: 0 !important;
     cursor: pointer !important;
     will-change: transform, opacity !important;
@@ -2367,75 +2414,71 @@ body.skin-active .bottom-nav > .nav-btn[onclick*="enterDemoMode"] {
   }
 
   body.skin-active .radar-overlay.orbital-mode .radar-icon-wrap {
-    width: 72px !important;
-    height: 72px !important;
+    width: 68px !important;
+    height: 68px !important;
     border-radius: 50% !important;
-    background: linear-gradient(155deg, rgba(36, 40, 52, 0.92) 0%, rgba(14, 15, 20, 0.96) 100%) !important;
-    border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(6, 8, 12, 0.96) 100%),
+      linear-gradient(155deg, #232734 0%, #0d0f15 100%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+      0 12px 24px rgba(0, 0, 0, 0.85),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.85) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    transition: box-shadow 0.25s ease, border-color 0.25s ease !important;
+    transition: border-color 0.2s ease, transform 0.2s ease !important;
   }
 
   body.skin-active .radar-overlay.orbital-mode .radar-icon-wrap svg {
-    width: 30px !important;
-    height: 30px !important;
+    width: 28px !important;
+    height: 28px !important;
   }
 
-  /* Прячем подписи под кружками, чтобы ничего не наползало */
   body.skin-active .radar-overlay.orbital-mode .radar-label {
-    display: none !important;
+    display: block !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    line-height: 1.15 !important;
+    color: #e4e4e7 !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    padding: 2px 6px !important;
+    border-radius: 999px !important;
+    background: rgba(12, 14, 20, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
   }
 
-  /* Центральная планета в фокусе */
   body.skin-active .radar-overlay.orbital-mode .radar-item.orbital-focus .radar-icon-wrap {
     border-width: 2px !important;
     border-color: currentColor !important;
-    background: linear-gradient(155deg, rgba(28, 34, 46, 0.98) 0%, rgba(10, 12, 16, 0.98) 100%) !important;
     box-shadow:
-      0 14px 32px rgba(0, 0, 0, 0.7),
-      0 0 28px color-mix(in srgb, currentColor 45%, transparent),
-      inset 0 1px 2px rgba(255, 255, 255, 0.25) !important;
+      0 16px 30px rgba(0, 0, 0, 0.9),
+      0 0 20px color-mix(in srgb, currentColor 35%, transparent),
+      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.35) !important;
   }
 
-  /* Стеклянная HUD-плашка с названием активного раздела */
+  body.skin-active .radar-overlay.orbital-mode .radar-item.orbital-focus .radar-label {
+    color: #ffffff !important;
+    border-color: currentColor !important;
+  }
+
   body.skin-active .orbital-hud-title {
-    position: fixed;
-    left: 50%;
-    top: calc(44% + 122px);
-    transform: translateX(-50%);
-    padding: 8px 20px;
-    border-radius: 999px;
-    background: rgba(20, 22, 28, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-bottom: 2px solid var(--hud-accent, #5ecbff);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: #ffffff;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    white-space: nowrap;
-    z-index: 110;
-    pointer-events: none;
-    transition: border-color 0.25s ease;
+    display: none !important;
   }
 
-/* Нижний хаб — Чёрная дыра с логотипом NEBULA */
+  /* Нижняя кнопка закрытия — только чистый логотип без круга и ореолов */
   body.skin-active .radar-overlay.orbital-mode .radar-center-orb {
     position: fixed !important;
     left: 50% !important;
     top: auto !important;
-    bottom: 92px !important;
+    bottom: 88px !important;
     transform: translateX(-50%) !important;
-    width: 80px !important;
-    height: 80px !important;
-    border-radius: 50% !important;
+    width: 64px !important;
+    height: 64px !important;
+    border-radius: 0 !important;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
@@ -2443,113 +2486,24 @@ body.skin-active .bottom-nav > .nav-btn[onclick*="enterDemoMode"] {
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer !important;
-    overflow: visible !important;
     z-index: 120 !important;
   }
 
-  /* Овальная воронка (эффект всасывания) */
-  body.skin-active .orb-vortex {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 260px;
-    height: 260px;
-    transform: translate(-50%, -50%) scaleY(0.24);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* Вращающийся аккреционный диск */
-  body.skin-active .vortex-disk {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      rgba(94, 203, 255, 0.42) 70deg,
-      rgba(167, 139, 250, 0.35) 140deg,
-      transparent 200deg,
-      rgba(29, 185, 84, 0.32) 270deg,
-      transparent 360deg
-    );
-    -webkit-mask-image: radial-gradient(circle, transparent 22%, #000 45%, transparent 72%);
-    mask-image: radial-gradient(circle, transparent 22%, #000 45%, transparent 72%);
-    filter: blur(4px);
-    animation: vortexSpin 3.6s linear infinite;
-  }
-
-  /* Втягивающиеся кольца */
+  body.skin-active .orb-vortex,
+  body.skin-active .vortex-disk,
   body.skin-active .vortex-ring {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 250px;
-    height: 250px;
-    border-radius: 50%;
-    border: 2px solid rgba(94, 203, 255, 0.65);
-    box-shadow: 0 0 14px rgba(94, 203, 255, 0.4), inset 0 0 10px rgba(167, 139, 250, 0.25);
-    transform: translate(-50%, -50%) scale(1.1);
-    opacity: 0;
-    animation: vortexSuck 2.4s cubic-bezier(0.45, 0, 0.85, 0.45) infinite;
-  }
-
-  body.skin-active .vortex-ring.vr-2 { animation-delay: 0.8s; border-color: rgba(167, 139, 250, 0.6); }
-  body.skin-active .vortex-ring.vr-3 { animation-delay: 1.6s; border-color: rgba(29, 185, 84, 0.55); }
-
-  @keyframes vortexSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
-  @keyframes vortexSuck {
-    0% {
-      transform: translate(-50%, -50%) scale(1.15) rotate(0deg);
-      opacity: 0;
-    }
-    25% {
-      opacity: 0.75;
-    }
-    85% {
-      opacity: 0.45;
-    }
-    100% {
-      transform: translate(-50%, -50%) scale(0.18) rotate(120deg);
-      opacity: 0;
-    }
-  }
-
-  /* Ядро (горизонт событий) с логотипом */
-  body.skin-active .orb-core {
-    position: relative;
-    z-index: 2;
-    width: 74px;
-    height: 74px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #101520 35%, #050608 100%);
-    border: 1.5px solid rgba(94, 203, 255, 0.7);
-    box-shadow:
-      0 0 24px rgba(94, 203, 255, 0.4),
-      0 0 44px rgba(167, 139, 250, 0.18),
-      inset 0 0 18px rgba(0, 0, 0, 0.95);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: none !important;
+    animation: none !important;
   }
 
   body.skin-active .orb-logo-img {
-    width: 46px;
-    height: 46px;
-    object-fit: contain;
-    filter: drop-shadow(0 0 10px rgba(94, 203, 255, 0.65));
-    animation: orbLogoPulse 3s ease-in-out infinite;
+    width: 58px !important;
+    height: 58px !important;
+    object-fit: contain !important;
+    animation: none !important;
+    filter: none !important;
     user-select: none;
     pointer-events: none;
-  }
-
-  @keyframes orbLogoPulse {
-    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(94, 203, 255, 0.55)); }
-    50% { transform: scale(1.06); filter: drop-shadow(0 0 14px rgba(94, 203, 255, 0.85)); }
   }
 
   /* Индикатор точек */
@@ -2570,14 +2524,13 @@ body.skin-active .bottom-nav > .nav-btn[onclick*="enterDemoMode"] {
     height: 6px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.22);
-    transition: all 0.2s ease;
+    transition: width 0.2s ease, background 0.2s ease;
   }
 
   body.skin-active .orbital-dot.active {
     width: 18px;
     border-radius: 4px;
     background: var(--skin-accent, #1DB954);
-    box-shadow: 0 0 8px var(--skin-accent, #1DB954);
   }
 }
 
@@ -2927,7 +2880,7 @@ body.skin-active .nebula-ad-stand {
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  background: var(--skin-surface, #18181B);
+  background: #000000;
   user-select: none;
 }
 
@@ -2943,9 +2896,8 @@ body.skin-active .nebula-ad-slide {
   position: relative;
   flex: 0 0 100%;
   width: 100%;
-  aspect-ratio: 4 / 1;
-  min-height: 82px;
-  max-height: 220px;
+  aspect-ratio: 21 / 9;
+  background: #000000;
   cursor: pointer;
   overflow: hidden;
 }
@@ -2953,7 +2905,8 @@ body.skin-active .nebula-ad-slide {
 body.skin-active .nebula-ad-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #000000;
   display: block;
   pointer-events: none;
 }
@@ -2975,13 +2928,13 @@ body.skin-active .nebula-ad-tag {
   z-index: 2;
 }
 
-/* Кликабельная зона ровно по кнопке «РАЗМЕСТИТЬ РЕКЛАМУ» на 3-м баннере */
+/* Невидимая физическая кнопка ровно поверх «РАЗМЕСТИТЬ РЕКЛАМУ» на 4-м баннере */
 body.skin-active .nebula-ad-cta-hit {
   position: absolute;
-  left: 69%;
-  top: 39%;
-  width: 26%;
-  height: 29%;
+  left: 68.5%;
+  top: 61%;
+  width: 29%;
+  height: 26%;
   border-radius: 10px;
   z-index: 4;
   cursor: pointer;
@@ -2991,7 +2944,7 @@ body.skin-active .nebula-ad-cta-hit {
 body.skin-active .nebula-ad-cta-hit:hover,
 body.skin-active .nebula-ad-cta-hit:active {
   background: rgba(94, 203, 255, 0.14);
-  box-shadow: 0 0 0 1.5px rgba(94, 203, 255, 0.7);
+  box-shadow: 0 0 0 1.5px rgba(94, 203, 255, 0.7) !important;
 }
 
 /* Точки переключения внизу стенда */
@@ -3029,10 +2982,10 @@ body.skin-active .nebula-ad-dot.active {
   body.skin-active .nebula-ad-stand {
     margin-bottom: 10px;
     border-radius: 10px;
-    background: #0E0E10;
+    background: #000000;
   }
   body.skin-active .nebula-ad-slide {
-    aspect-ratio: 4 / 1;
+    aspect-ratio: 21 / 9;
     min-height: 0;
     max-height: none;
     height: auto;
@@ -3043,10 +2996,10 @@ body.skin-active .nebula-ad-dot.active {
     object-fit: contain;
   }
   body.skin-active .nebula-ad-cta-hit {
-    left: 69%;
-    top: 39%;
-    width: 26%;
-    height: 29%;
+    left: 68.5%;
+    top: 61%;
+    width: 29%;
+    height: 26%;
   }
   body.skin-active .nebula-ad-dots {
     bottom: 4px;
@@ -3060,4 +3013,353 @@ body.skin-active .nebula-ad-dot.active {
   body.skin-active .nebula-ad-dot.active {
     width: 15px !important;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ПРАВИЛЬНОЕ ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК И СКРОЛЛ НА ЭКРАНАХ
+   ═══════════════════════════════════════════════════════════════ */
+body.skin-active .screens {
+  position: fixed !important;
+  top: 56px !important;
+  left: 240px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+body.skin-active .screen {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 100% !important;
+  display: none !important;
+  opacity: 0 !important;
+  transform: none !important;
+  pointer-events: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 4px 24px 64px 24px !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent !important;
+}
+
+@media (max-width: 1023px) {
+  body.skin-active .screens {
+    top: calc(var(--safe-top) + 125px) !important;
+    left: 0 !important;
+  }
+
+  body.skin-active .screen {
+    padding: 12px 16px calc(var(--safe-bot) + 92px) 16px !important;
+  }
+}
+
+body.skin-active .screen.active {
+  display: block !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body.skin-active .screen::-webkit-scrollbar {
+  width: 6px !important;
+}
+
+body.skin-active .screen::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+body.skin-active .screen::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-radius: 999px !important;
+}
+
+body.skin-active .screen::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.36) !important;
+}
+
+/* Плавный подъём кнопки NEBULA при наведении или касании */
+body.skin-active .radar-trigger {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+body.skin-active .radar-trigger:hover,
+body.skin-active .radar-trigger:active {
+  transform: translateY(-6px) scale(1.04) !important;
+  background: transparent !important;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   НОВОСТИ: СТРОКА НА ПК У ШЕСТЕРЁНКИ + УВЕДОМЛЕНИЕ НА СМАРТФОНЕ
+   ═══════════════════════════════════════════════════════════════ */
+body.skin-active .nebula-news-ticker-pc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  max-width: 360px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--skin-surface) !important;
+  border: 1px solid var(--skin-border) !important;
+  color: var(--skin-mut) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 12px !important;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease !important;
+}
+
+body.skin-active .nebula-news-ticker-pc:hover {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  background: #222226 !important;
+}
+
+body.skin-active .nebula-news-ticker-pc .news-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--skin-accent);
+}
+
+body.skin-active .nebula-news-ticker-pc .news-label {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  color: var(--skin-accent) !important;
+  letter-spacing: 0.6px;
+  flex-shrink: 0;
+}
+
+body.skin-active .nebula-news-ticker-pc .news-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Всплывающее уведомление на смартфоне */
+body.skin-active .nebula-mobile-news-toast {
+  position: fixed;
+  top: calc(var(--safe-top) + 132px);
+  left: 12px;
+  right: 12px;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #18181B !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease !important;
+}
+
+body.skin-active .nebula-mobile-news-toast.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+body.skin-active .nebula-mobile-news-badge {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--skin-accent);
+  color: #000000;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
+}
+
+body.skin-active .nebula-mobile-news-body {
+  min-width: 0;
+  flex: 1;
+}
+
+body.skin-active .nebula-mobile-news-title {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  color: #ffffff !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.skin-active .nebula-mobile-news-meta {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px !important;
+  color: var(--skin-mut) !important;
+  margin-top: 2px;
+}
+
+@media (min-width: 1024px) {
+  body.skin-active .nebula-mobile-news-toast {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  body.skin-active .top-bar {
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+
+  body.skin-active .top-bar .top-row-1 {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  body.skin-active .top-bar .brand-mini-wrap {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+
+  body.skin-active #main-brand {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    gap: 5px !important;
+  }
+
+  body.skin-active #main-brand .nebula-brand-orb {
+    width: clamp(24px, 6.5vw, 30px) !important;
+    height: clamp(24px, 6.5vw, 30px) !important;
+    flex-shrink: 0 !important;
+  }
+
+  body.skin-active #main-brand #brand-text {
+    font-size: clamp(13px, 3.9vw, 18px) !important;
+    letter-spacing: 0.2px !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  body.skin-active #main-brand #brand-pro-btn {
+    padding: 2px 5px !important;
+    font-size: clamp(8.5px, 2.3vw, 10px) !important;
+    flex-shrink: 0 !important;
+  }
+
+  body.skin-active .top-bar .top-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-shrink: 0 !important;
+  }
+
+  body.skin-active .nebula-news-ticker-pc {
+    display: inline-flex !important;
+    width: auto !important;
+    max-width: none !important;
+    height: clamp(30px, 8vw, 36px) !important;
+    padding: 0 clamp(7px, 2.2vw, 10px) !important;
+    gap: 4px !important;
+    font-size: clamp(9.5px, 2.6vw, 11px) !important;
+    flex-shrink: 0 !important;
+  }
+
+  body.skin-active .nebula-news-ticker-pc .news-text {
+    display: none !important;
+  }
+
+  body.skin-active .top-right .chip.cyan {
+    width: clamp(30px, 8vw, 36px) !important;
+    height: clamp(30px, 8vw, 36px) !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+/* Картинка и блок API-ключа в окне новостей */
+body.skin-active .nebula-news-cover {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--skin-border);
+  background: var(--skin-bg);
+  display: block;
+}
+
+body.skin-active .nebula-news-key-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+body.skin-active .nebula-news-key-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--skin-bg) !important;
+  border: 1px solid var(--skin-border) !important;
+  color: #ffffff !important;
+  border-radius: 8px !important;
+  padding: 9px 12px !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 12px !important;
+  outline: none !important;
+}
+
+body.skin-active .nebula-news-key-input:focus {
+  border-color: var(--skin-accent) !important;
+}
+
+/* Оформление списка и окна криптоновостей */
+body.skin-active .nebula-news-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--skin-bg);
+  border: 1px solid var(--skin-border);
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+body.skin-active .nebula-news-card:hover {
+  background: #202025;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+body.skin-active .nebula-news-article-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--skin-bg);
+  border: 1px solid var(--skin-border);
+}
+
+body.skin-active .nebula-news-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  background: rgba(29, 185, 84, 0.12);
+  color: var(--skin-accent);
+  border: 1px solid rgba(29, 185, 84, 0.3);
 }

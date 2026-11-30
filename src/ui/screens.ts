@@ -543,18 +543,26 @@ export function initRadarMenu() {
   const centerOrb = document.getElementById('radar-center-orb');
 
   if (!trigger || !overlay || items.length === 0) return;
+  if (trigger.dataset.radarInit === '1') return;
+  trigger.dataset.radarInit = '1';
 
   overlay.classList.add('orbital-mode');
-  const total = items.length;
 
-  // Создаём декоративные орбитальные кольца и точки-индикаторы (один раз)
-if (!overlay.querySelector('.orbital-rings')) {
+  const topItems = items.filter(el => el.dataset.ring === 'top');
+  const bottomItems = items.filter(el => el.dataset.ring === 'bottom');
+  const ringsList = [
+    { id: 'top', items: topItems.length ? topItems : items, pos: 0, vel: 0, snap: null as number | null, lastFocus: 0 },
+    { id: 'bottom', items: bottomItems.length ? bottomItems : [], pos: 0, vel: 0, snap: null as number | null, lastFocus: 0 },
+  ].filter(r => r.items.length > 0);
+
+  let activeRingIdx = 0;
+
+  if (!overlay.querySelector('.orbital-rings')) {
     const rings = document.createElement('div');
     rings.className = 'orbital-rings';
     rings.innerHTML = `
-      <div class="orbital-stage-glow" id="orbital-stage-glow"></div>
-      <div class="orbital-track-3d"></div>
-      <div class="orbital-track-3d-inner"></div>
+      <div class="orbital-track-3d orbital-track-top"></div>
+      <div class="orbital-track-3d orbital-track-bottom"></div>
     `;
     overlay.prepend(rings);
   }
@@ -566,18 +574,9 @@ if (!overlay.querySelector('.orbital-rings')) {
     overlay.appendChild(hudTitle);
   }
 
-  // Логотип и анимация воронки «чёрной дыры» в нижней кнопке
   if (centerOrb && !centerOrb.querySelector('.orb-logo-img')) {
     centerOrb.innerHTML = `
-      <div class="orb-vortex">
-        <div class="vortex-disk"></div>
-        <div class="vortex-ring vr-1"></div>
-        <div class="vortex-ring vr-2"></div>
-        <div class="vortex-ring vr-3"></div>
-      </div>
-      <div class="orb-core">
-        <img src="/titlebar-logo.png" class="orb-logo-img" alt="NEBULA" onerror="this.style.display='none'">
-      </div>
+      <img src="titlebar-logo.png" class="orb-logo-img" alt="NEBULA" onerror="this.style.display='none'">
     `;
   }
 
@@ -591,76 +590,75 @@ if (!overlay.querySelector('.orbital-rings')) {
   const dots = Array.from(dotsWrap.querySelectorAll<HTMLElement>('.orbital-dot'));
 
   let isOpen = false;
-  let anglePos = 0;           // Текущая позиция карусели (в единицах индекса)
-  let velocity = 0;           // Инерция
-  let snapTarget: number | null = null;
   let rafId: number | null = null;
-  let lastFocusedIdx = 0;
-
   let isPointerDown = false;
   let startX = 0;
   let lastX = 0;
   let totalDragDist = 0;
   let downTarget: HTMLElement | null = null;
 
-  function normIdx(pos: number): number {
-    return ((Math.round(pos) % total) + total) % total;
+  function normIdx(pos: number, len: number): number {
+    return ((Math.round(pos) % len) + len) % len;
   }
 
-function renderOrbit() {
-    const rx = Math.min(window.innerWidth * 0.39, 158);
-    const ry = 56; // Глубина наклона кольца по вертикали
-    const focused = normIdx(anglePos);
+  function renderOrbit() {
+    const rx = Math.min(window.innerWidth * 0.37, 152);
+    const ry = 22;
+    const centerYTop = -112;
+    const centerYBottom = 96;
 
-    if (focused !== lastFocusedIdx) {
-      lastFocusedIdx = focused;
-      if (isOpen && navigator.vibrate) navigator.vibrate(8);
-    }
+    ringsList.forEach((ring, rIdx) => {
+      const len = ring.items.length;
+      const focused = normIdx(ring.pos, len);
+      const baseY = rIdx === 0 ? centerYTop : centerYBottom;
 
-    // Обновляем HUD-заголовок и цвет свечения под активную кнопку
-    const activeEl = items[focused];
-    if (activeEl && hudTitle) {
-      const labelText = activeEl.querySelector('.radar-label')?.textContent?.trim() || '';
-      if (hudTitle.textContent !== labelText) {
-        hudTitle.textContent = labelText;
+      if (rIdx === activeRingIdx && focused !== ring.lastFocus) {
+        ring.lastFocus = focused;
+        if (isOpen && navigator.vibrate) navigator.vibrate(8);
       }
-      const iconWrap = activeEl.querySelector('.radar-icon-wrap') as HTMLElement | null;
-      const accentColor = iconWrap?.style.color || 'var(--cyan)';
-      hudTitle.style.setProperty('--hud-accent', accentColor);
-      const stageGlow = document.getElementById('orbital-stage-glow');
-      if (stageGlow) stageGlow.style.setProperty('--hud-accent', accentColor);
-    }
 
-    items.forEach((item, i) => {
-      let diff = ((i - anglePos) % total + total) % total;
-      if (diff > total / 2) diff -= total;
+      ring.items.forEach((item, i) => {
+        let diff = ((i - ring.pos) % len + len) % len;
+        if (diff > len / 2) diff -= len;
 
-      const theta = (diff / total) * Math.PI * 2;
-      const x = Math.sin(theta) * rx;
-      // Передняя кнопка ниже (+ry), задние уходят вверх (-ry) за неё
-      const y = Math.cos(theta) * ry;
-      const depth = (Math.cos(theta) + 1) / 2; // 0 (самая дальняя сзади) .. 1 (в фокусе спереди)
+        const theta = (diff / len) * Math.PI * 2;
+        const x = Math.sin(theta) * rx;
+        const y = baseY + Math.cos(theta) * ry;
+        const depth = (Math.cos(theta) + 1) / 2;
 
-      const scale = 0.46 + Math.pow(depth, 1.15) * 0.78;
-      // Чем дальше назад по кругу, тем сильнее растворяется в темноте
-      const opacity = depth < 0.14 ? 0 : Math.pow(depth, 1.85);
-      // Лёгкий 3D-наклон по окружности
-      const rotateY = Math.sin(theta) * -36;
-      const rotateX = (1 - depth) * 14;
-      const blur = depth > 0.85 ? 0 : (1 - depth) * 3.2;
-      const zIndex = Math.round(depth * 100);
+        const scale = 0.56 + Math.pow(depth, 1.1) * 0.62;
+        const opacity = depth < 0.16 ? 0 : Math.pow(depth, 1.6);
+        const rotateY = Math.sin(theta) * -28;
+        const blur = depth > 0.85 ? 0 : (1 - depth) * 2.2;
+        const zIndex = (rIdx === activeRingIdx ? 50 : 20) + Math.round(depth * 40);
 
-      item.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) perspective(700px) rotateY(${rotateY.toFixed(1)}deg) rotateX(${rotateX.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-      item.style.opacity = opacity.toFixed(3);
-      item.style.zIndex = String(zIndex);
-      item.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
-      item.style.pointerEvents = depth > 0.42 ? 'auto' : 'none';
+        item.style.transform = `translate3d(calc(-50% + ${x.toFixed(1)}px), calc(-50% + ${y.toFixed(1)}px), 0) perspective(680px) rotateY(${rotateY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        item.style.opacity = opacity.toFixed(3);
+        item.style.zIndex = String(zIndex);
+        item.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
+        item.style.pointerEvents = depth > 0.42 ? 'auto' : 'none';
 
-      const isFocus = i === focused && Math.abs(diff) < 0.35;
-      item.classList.toggle('orbital-focus', isFocus);
+        const isFocus = rIdx === activeRingIdx && i === focused && Math.abs(diff) < 0.38;
+        item.classList.toggle('orbital-focus', isFocus);
+      });
     });
 
-    dots.forEach((d, i) => d.classList.toggle('active', i === focused));
+    const curRing = ringsList[activeRingIdx];
+    const focusedItem = curRing.items[normIdx(curRing.pos, curRing.items.length)];
+    if (focusedItem && hudTitle) {
+      const ringName = curRing.id === 'top' ? 'АНАЛИЗ · ' : 'ТОРГОВЛЯ · ';
+      const labelText = focusedItem.querySelector('.radar-label')?.textContent?.trim() || '';
+      const nextText = `${ringName}${labelText}`.trim();
+      if (hudTitle.textContent !== nextText) {
+        hudTitle.textContent = nextText;
+      }
+      const iconWrap = focusedItem.querySelector('.radar-icon-wrap') as HTMLElement | null;
+      const accentColor = iconWrap?.style.color || 'var(--cyan)';
+      hudTitle.style.setProperty('--hud-accent', accentColor);
+    }
+
+    const activeGlobalIdx = focusedItem ? items.indexOf(focusedItem) : 0;
+    dots.forEach((d, i) => d.classList.toggle('active', i === activeGlobalIdx));
   }
 
   function tick() {
@@ -671,26 +669,29 @@ function renderOrbit() {
 
     let needMore = false;
 
-    if (!isPointerDown) {
-      if (Math.abs(velocity) > 0.015) {
-        anglePos += velocity;
-        velocity *= 0.91;
-        needMore = true;
-      } else {
-        velocity = 0;
-        if (snapTarget === null) snapTarget = Math.round(anglePos);
-        const delta = snapTarget - anglePos;
-        if (Math.abs(delta) > 0.004) {
-          anglePos += delta * 0.18;
+    ringsList.forEach((ring, rIdx) => {
+      const draggingThis = isPointerDown && rIdx === activeRingIdx;
+      if (!draggingThis) {
+        if (Math.abs(ring.vel) > 0.015) {
+          ring.pos += ring.vel;
+          ring.vel *= 0.91;
           needMore = true;
         } else {
-          anglePos = snapTarget;
-          snapTarget = null;
+          ring.vel = 0;
+          if (ring.snap === null) ring.snap = Math.round(ring.pos);
+          const delta = ring.snap - ring.pos;
+          if (Math.abs(delta) > 0.004) {
+            ring.pos += delta * 0.18;
+            needMore = true;
+          } else {
+            ring.pos = ring.snap;
+            ring.snap = null;
+          }
         }
+      } else {
+        needMore = true;
       }
-    } else {
-      needMore = true;
-    }
+    });
 
     renderOrbit();
     rafId = needMore ? requestAnimationFrame(tick) : null;
@@ -702,8 +703,10 @@ function renderOrbit() {
 
   function openOrbit() {
     isOpen = true;
-    velocity = 0;
-    snapTarget = Math.round(anglePos);
+    ringsList.forEach(r => {
+      r.vel = 0;
+      r.snap = Math.round(r.pos);
+    });
     overlay!.classList.add('open');
     centerOrb?.classList.add('visible');
     renderOrbit();
@@ -714,8 +717,10 @@ function renderOrbit() {
   function closeOrbit() {
     isOpen = false;
     isPointerDown = false;
-    velocity = 0;
-    snapTarget = null;
+    ringsList.forEach(r => {
+      r.vel = 0;
+      r.snap = null;
+    });
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -740,7 +745,6 @@ function renderOrbit() {
     }, 90);
   }
 
-  // Открытие / закрытие по кнопке NEBULA в нижней панели
   trigger.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -748,40 +752,44 @@ function renderOrbit() {
     else openOrbit();
   });
 
-  // Закрытие по нижнему светящемуся хабу NEBULA
   centerOrb?.addEventListener('click', (e) => {
     e.stopPropagation();
     closeOrbit();
   });
 
-  // Свайп и тапы внутри оверлея
   overlay.addEventListener('pointerdown', (e) => {
     if (!isOpen) return;
+    if (ringsList.length > 1) {
+      activeRingIdx = e.clientY >= window.innerHeight * 0.46 ? 1 : 0;
+    }
+    const curRing = ringsList[activeRingIdx];
     isPointerDown = true;
     startX = e.clientX;
     lastX = e.clientX;
     totalDragDist = 0;
-    velocity = 0;
-    snapTarget = null;
+    curRing.vel = 0;
+    curRing.snap = null;
     downTarget = e.target as HTMLElement;
     ensureAnim();
   });
 
   overlay.addEventListener('pointermove', (e) => {
     if (!isPointerDown || !isOpen) return;
+    const curRing = ringsList[activeRingIdx];
     const dx = e.clientX - lastX;
     lastX = e.clientX;
     totalDragDist += Math.abs(dx);
 
-    const step = dx / 115;
-    anglePos -= step;
-    velocity = -step * 0.85;
+    const step = dx / 105;
+    curRing.pos -= step;
+    curRing.vel = -step * 0.85;
     renderOrbit();
   });
 
   const finishPointer = (e: PointerEvent) => {
     if (!isPointerDown) return;
     isPointerDown = false;
+    const curRing = ringsList[activeRingIdx];
 
     const wasTap = totalDragDist < 10 && Math.abs(e.clientX - startX) < 10;
     if (wasTap) {
@@ -794,42 +802,46 @@ function renderOrbit() {
       }
 
       if (clickedItem) {
-        const idx = items.indexOf(clickedItem);
-        const focused = normIdx(anglePos);
+        const rIdx = clickedItem.dataset.ring === 'bottom' && ringsList.length > 1 ? 1 : 0;
+        activeRingIdx = rIdx;
+        const targetRing = ringsList[rIdx];
+        const idx = targetRing.items.indexOf(clickedItem);
+        const focused = normIdx(targetRing.pos, targetRing.items.length);
         if (idx === focused) {
           activateItem(clickedItem);
         } else if (idx >= 0) {
-          // Плавно докручиваем выбранную боковую планету в центр по кратчайшему пути
-          let diff = ((idx - anglePos) % total + total) % total;
-          if (diff > total / 2) diff -= total;
-          velocity = 0;
-          snapTarget = anglePos + diff;
+          const len = targetRing.items.length;
+          let diff = ((idx - targetRing.pos) % len + len) % len;
+          if (diff > len / 2) diff -= len;
+          targetRing.vel = 0;
+          targetRing.snap = targetRing.pos + diff;
           ensureAnim();
           if (navigator.vibrate) navigator.vibrate(10);
         }
         return;
       }
 
-      // Тап по пустому фону закрывает орбиту
       closeOrbit();
       return;
     }
 
-    // После свайпа запускаем инерцию и магнитную фиксацию
-    snapTarget = null;
+    curRing.snap = null;
     ensureAnim();
   };
 
   overlay.addEventListener('pointerup', finishPointer);
   overlay.addEventListener('pointercancel', finishPointer);
 
-  // Колёсико мыши для удобного теста на ПК в режиме мобилки
   overlay.addEventListener('wheel', (e) => {
     if (!isOpen) return;
     e.preventDefault();
+    if (ringsList.length > 1) {
+      activeRingIdx = e.clientY >= window.innerHeight * 0.46 ? 1 : 0;
+    }
+    const curRing = ringsList[activeRingIdx];
     const dir = e.deltaY > 0 || e.deltaX > 0 ? 1 : -1;
-    velocity = 0;
-    snapTarget = Math.round((snapTarget ?? anglePos) + dir);
+    curRing.vel = 0;
+    curRing.snap = Math.round((curRing.snap ?? curRing.pos) + dir);
     ensureAnim();
   }, { passive: false });
 
@@ -1012,4 +1024,429 @@ if (typeof window !== 'undefined') {
   });
 
   setTimeout(initRadarMenu, 500);
+}
+
+// ═══ КРИПТО-НОВОСТИ (COINSTATS API + RSS + КАРТИНКИ + ССЫЛКИ) ═══
+interface CryptoNewsItem {
+  title: string;
+  summary: string;
+  source: string;
+  publishedAt: string;
+  url: string;
+  image?: string;
+}
+
+const COINSTATS_KEY_STORAGE = 'nebula_coinstats_api_key';
+const COINSTATS_NEWS_CACHE_KEY = 'nebula_coinstats_news_cache_v1';
+
+const FALLBACK_CRYPTO_NEWS: CryptoNewsItem[] = [
+  {
+    title: 'Ликвидность по крупным парам смещается к ключевым зонам поддержки и сопротивления',
+    summary: 'Участники рынка отслеживают плотность лимитных заявок в стакане и динамику открытого интереса перед очередным импульсом.',
+    source: 'NEBULA Feed',
+    publishedAt: 'Сегодня',
+    url: 'https://cointelegraph.com',
+  },
+  {
+    title: 'Альткоины реагируют на изменение индекса доминирования BTC и потоки на споте',
+    summary: 'При удержании ключевых уровней по биткоину часть капитала перераспределяется в ликвидные альткоины с повышенной волатильностью.',
+    source: 'NEBULA Feed',
+    publishedAt: 'Сегодня',
+    url: 'https://coindesk.com',
+  },
+];
+
+let _cryptoNewsList: CryptoNewsItem[] = [...FALLBACK_CRYPTO_NEWS];
+let _cryptoNewsIdx = 0;
+let _mobileToastTimer: any = null;
+let _newsCycleTimer: any = null;
+let _newsInitialized = false;
+
+function getCoinStatsApiKey(): string {
+  try {
+    return (localStorage.getItem(COINSTATS_KEY_STORAGE) || '').trim();
+  } catch {
+    return '';
+  }
+}
+
+export function saveCoinStatsApiKey(): void {
+  const input = document.getElementById('nebula-coinstats-key-input') as HTMLInputElement | null;
+  const val = (input?.value || '').trim();
+  try {
+    if (val) {
+      localStorage.setItem(COINSTATS_KEY_STORAGE, val);
+      localStorage.removeItem(COINSTATS_NEWS_CACHE_KEY);
+      toast('Ключ CoinStats сохранён', 'success', 1800);
+    } else {
+      localStorage.removeItem(COINSTATS_KEY_STORAGE);
+      localStorage.removeItem(COINSTATS_NEWS_CACHE_KEY);
+      toast('Ключ CoinStats очищен', 'info', 1800);
+    }
+  } catch { /* silent */ }
+
+  void fetchFreeCryptoNews(true);
+}
+
+function parseRssXml(xmlText: string, fallbackSource: string): CryptoNewsItem[] {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'text/xml');
+  const items = Array.from(doc.querySelectorAll('item, entry'));
+  const parsed: CryptoNewsItem[] = [];
+
+  for (const el of items.slice(0, 12)) {
+    const title = el.querySelector('title')?.textContent?.trim() || '';
+    const descRaw =
+      el.querySelector('description')?.textContent ||
+      el.querySelector('summary')?.textContent ||
+      el.querySelector('content')?.textContent ||
+      '';
+    const summary = descRaw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    const linkEl = el.querySelector('link');
+    const url =
+      linkEl?.textContent?.trim() ||
+      linkEl?.getAttribute('href')?.trim() ||
+      'https://cointelegraph.com';
+
+    const enclosureUrl = el.querySelector('enclosure')?.getAttribute('url')?.trim();
+    const mediaContentUrl = el.querySelector('content')?.getAttribute('url')?.trim();
+    const imgMatch = descRaw.match(/<img[^>]+src=["']([^"']+)["']/i);
+    const image = enclosureUrl || mediaContentUrl || imgMatch?.[1] || '';
+
+    const pubRaw =
+      el.querySelector('pubDate')?.textContent?.trim() ||
+      el.querySelector('published')?.textContent?.trim() ||
+      el.querySelector('updated')?.textContent?.trim() ||
+      '';
+    const dateObj = pubRaw ? new Date(pubRaw) : null;
+    const publishedAt =
+      dateObj && !Number.isNaN(dateObj.getTime())
+        ? dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : 'Свежее';
+
+    if (title) {
+      parsed.push({
+        title,
+        summary: summary || 'Нажмите, чтобы открыть источник новости.',
+        source: fallbackSource,
+        publishedAt,
+        url,
+        image: /^https?:\/\//i.test(image) ? image : undefined,
+      });
+    }
+  }
+
+  return parsed;
+}
+
+const NEWS_TRANSLATE_CACHE_KEY = 'nebula_news_ru_cache_v1';
+
+async function translateToRussian(text: string): Promise<string> {
+  const clean = text.trim();
+  if (!clean) return '';
+  // Если в тексте уже есть кириллица и почти нет латиницы — не трогаем
+  const cyrCount = (clean.match(/[а-яё]/gi) || []).length;
+  const latCount = (clean.match(/[a-z]/gi) || []).length;
+  if (cyrCount > latCount) return clean;
+
+  try {
+    const cacheRaw = localStorage.getItem(NEWS_TRANSLATE_CACHE_KEY);
+    const cacheObj = cacheRaw ? JSON.parse(cacheRaw) : {};
+    if (typeof cacheObj[clean] === 'string' && cacheObj[clean]) {
+      return cacheObj[clean];
+    }
+
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=ru&dt=t&q=${encodeURIComponent(clean)}`;
+    const resp = await fetch(url);
+    if (!resp.ok) return clean;
+    const data = await resp.json();
+    const translated = Array.isArray(data?.[0])
+      ? data[0].map((part: any) => part?.[0] || '').join('').trim()
+      : '';
+
+    if (translated) {
+      cacheObj[clean] = translated;
+      const keys = Object.keys(cacheObj);
+      if (keys.length > 150) {
+        keys.slice(0, keys.length - 150).forEach(k => delete cacheObj[k]);
+      }
+      localStorage.setItem(NEWS_TRANSLATE_CACHE_KEY, JSON.stringify(cacheObj));
+      return translated;
+    }
+  } catch { /* silent */ }
+
+  return clean;
+}
+
+async function localizeNewsItems(items: CryptoNewsItem[]): Promise<CryptoNewsItem[]> {
+  if (isEN()) return items;
+  const localized = await Promise.all(
+    items.map(async (item) => {
+      const trTitle = await translateToRussian(item.title);
+      const rawSummary = item.summary === 'Нажмите, чтобы открыть полный текст на сайте источника.'
+        ? ''
+        : item.summary;
+      const trSummary = rawSummary ? await translateToRussian(rawSummary) : '';
+      return {
+        ...item,
+        title: trTitle || item.title,
+        summary: trSummary || 'Нажмите «Открыть источник», чтобы прочитать полную публикацию на сайте издания.',
+      };
+    }),
+  );
+  return localized;
+}
+
+async function fetchCoinStatsNews(apiKey: string): Promise<CryptoNewsItem[]> {
+  const resp = await fetch('https://openapiv1.coinstats.app/news?limit=20', {
+    headers: {
+      'X-API-KEY': apiKey,
+      accept: 'application/json',
+    },
+  });
+  if (!resp.ok) return [];
+  const json = await resp.json();
+  const rawList = Array.isArray(json?.result) ? json.result : Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+
+  return rawList
+    .map((n: any): CryptoNewsItem | null => {
+      const title = String(n?.title || '').trim();
+      if (!title) return null;
+      const ts = typeof n?.feedDate === 'number' ? n.feedDate * (n.feedDate < 1e12 ? 1000 : 1) : Date.parse(n?.feedDate || n?.publishedAt || '');
+      const publishedAt =
+        ts && !Number.isNaN(ts)
+          ? new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : 'Свежее';
+      const imgUrl = String(n?.imgURL || n?.image || n?.thumb || '').trim();
+
+      return {
+        title,
+        summary: String(n?.description || n?.summary || '').trim(),
+        source: String(n?.source || 'CoinStats').trim(),
+        publishedAt,
+        url: String(n?.link || n?.url || 'https://coinstats.app').trim(),
+        image: /^https?:\/\//i.test(imgUrl) ? imgUrl : undefined,
+      };
+    })
+    .filter((x: CryptoNewsItem | null): x is CryptoNewsItem => x !== null);
+}
+
+export async function fetchFreeCryptoNews(force = false): Promise<void> {
+  if (!force) {
+    try {
+      const cachedRaw = localStorage.getItem(COINSTATS_NEWS_CACHE_KEY);
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached && Array.isArray(cached.items) && cached.items.length && Date.now() - cached.ts < 5 * 60 * 1000) {
+          _cryptoNewsList = cached.items;
+          _cryptoNewsIdx = 0;
+          updateNewsWidgets();
+          return;
+        }
+      }
+    } catch { /* silent */ }
+  }
+
+  const collected: CryptoNewsItem[] = [];
+  const apiKey = getCoinStatsApiKey();
+
+  if (apiKey) {
+    try {
+      const csItems = await fetchCoinStatsNews(apiKey);
+      if (csItems.length) {
+        collected.push(...csItems);
+      }
+    } catch { /* fallback to RSS */ }
+  }
+
+  if (collected.length === 0) {
+    const feeds = [
+      { url: 'https://cointelegraph.com/rss', source: 'Cointelegraph' },
+      { url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', source: 'CoinDesk' },
+    ];
+
+    for (const feed of feeds) {
+      try {
+        const resp = await fetch(feed.url, { cache: 'no-store' });
+        if (!resp.ok) continue;
+        const text = await resp.text();
+        const items = parseRssXml(text, feed.source);
+        if (items.length) {
+          collected.push(...items);
+        }
+      } catch {
+        // Источник может быть недоступен или заблокирован CORS — идём дальше
+      }
+    }
+  }
+
+  if (collected.length > 0) {
+    const prepared = await localizeNewsItems(collected.slice(0, 20));
+    _cryptoNewsList = prepared;
+    _cryptoNewsIdx = 0;
+    try {
+      localStorage.setItem(COINSTATS_NEWS_CACHE_KEY, JSON.stringify({ items: _cryptoNewsList, ts: Date.now() }));
+    } catch { /* silent */ }
+  } else {
+    _cryptoNewsList = await localizeNewsItems([...FALLBACK_CRYPTO_NEWS]);
+  }
+
+  updateNewsWidgets();
+}
+
+export function openNewsArticleWindow(index?: number): void {
+  const idx = typeof index === 'number' ? index : _cryptoNewsIdx;
+  const item = _cryptoNewsList[idx] || _cryptoNewsList[0];
+  if (!item) return;
+
+  const safeUrl = /^https?:\/\//i.test(item.url) ? item.url : 'https://cointelegraph.com';
+  const coverHtml = item.image
+    ? `<img src="${item.image}" alt="${item.title.replace(/"/g, '&quot;')}" class="nebula-news-cover" onerror="this.style.display='none'">`
+    : `<div style="padding:14px;border-radius:10px;background:var(--skin-surface);border:1px dashed var(--skin-border);font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mut);text-align:center;">NEBULA MARKET FEED · ${item.source}</div>`;
+
+  const html = `
+    <div class="nebula-news-article-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);">
+        <span class="nebula-news-pill">${item.source}</span>
+        <span>${item.publishedAt}</span>
+      </div>
+      ${coverHtml}
+      <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;line-height:1.35;color:#fff;">
+        ${item.title}
+      </div>
+      <div style="font-size:13px;line-height:1.65;color:#e4e4e7;">
+        ${item.summary}
+      </div>
+      <div style="padding:10px 12px;border-radius:8px;background:var(--skin-surface);border:1px solid var(--skin-border);font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mut);word-break:break-all;">
+        Источник: <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">${safeUrl}</a>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+        <button type="button" class="btn-primary" style="margin-top:0;" onclick="openNewsListWindow()">← Все новости</button>
+        <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="btn-primary btn-mint" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;margin-top:0;">
+          Открыть ↗
+        </a>
+      </div>
+    </div>
+  `;
+
+  openSheet('📰 Крипто-новости', html);
+}
+
+export function openNewsListWindow(): void {
+  const currentKey = getCoinStatsApiKey();
+  const keyPanelHtml = `
+    <div style="padding:12px;border-radius:10px;background:var(--skin-bg);border:1px solid var(--skin-border);margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mut);margin-bottom:8px;">
+        <span>COINSTATS API KEY ${currentKey ? '(АКТИВЕН)' : '(НЕ ЗАДАН)'}</span>
+        <button type="button" class="nebula-help-pill" style="margin-top:0;" onclick="fetchFreeCryptoNews(true)">↻ Обновить</button>
+      </div>
+      <div class="nebula-news-key-bar" style="margin-bottom:0;">
+        <input type="password" id="nebula-coinstats-key-input" class="nebula-news-key-input" value="${currentKey}" placeholder="Вставь ключ CoinStats API">
+        <button type="button" class="btn-primary btn-mint" style="width:auto;margin-top:0;padding:9px 14px;" onclick="saveCoinStatsApiKey()">Сохранить</button>
+      </div>
+    </div>
+  `;
+
+  const listHtml = _cryptoNewsList
+    .map(
+      (n, i) => `
+      <div onclick="openNewsArticleWindow(${i})" class="nebula-news-card">
+        ${n.image ? `<img src="${n.image}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:8px;flex-shrink:0;" onerror="this.style.display='none'">` : `<div style="width:42px;height:42px;border-radius:8px;background:var(--skin-surface);border:1px solid var(--skin-border);display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--mint);flex-shrink:0;">#${i + 1}</div>`}
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mut);margin-bottom:5px;">
+            <span style="color:var(--mint);font-weight:700;">${n.source}</span>
+            <span>${n.publishedAt}</span>
+          </div>
+          <div style="font-size:13px;font-weight:600;line-height:1.4;color:#fff;">${n.title}</div>
+        </div>
+      </div>
+    `,
+    )
+    .join('');
+
+  openSheet('📰 Свежие новости крипторынка', `<div>${keyPanelHtml}${listHtml}</div>`);
+}
+
+function showMobileNewsToast(item: CryptoNewsItem, index: number): void {
+  if (window.innerWidth >= 1024) return;
+
+  let toastEl = document.getElementById('nebula-mobile-news-toast') as HTMLElement | null;
+  if (!toastEl) {
+    toastEl = document.createElement('div');
+    toastEl.id = 'nebula-mobile-news-toast';
+    toastEl.className = 'nebula-mobile-news-toast';
+    toastEl.innerHTML = `
+      <span class="nebula-mobile-news-badge">NEWS</span>
+      <div class="nebula-mobile-news-body">
+        <div class="nebula-mobile-news-title" id="nebula-mobile-news-title"></div>
+        <div class="nebula-mobile-news-meta" id="nebula-mobile-news-meta"></div>
+      </div>
+    `;
+    document.body.appendChild(toastEl);
+  }
+
+  const titleEl = document.getElementById('nebula-mobile-news-title');
+  const metaEl = document.getElementById('nebula-mobile-news-meta');
+  if (titleEl) titleEl.textContent = item.title;
+  if (metaEl) metaEl.textContent = `${item.source} · ${item.publishedAt} · Нажми, чтобы открыть`;
+
+  toastEl.onclick = () => {
+    toastEl?.classList.remove('visible');
+    openNewsArticleWindow(index);
+  };
+
+  toastEl.classList.add('visible');
+  if (_mobileToastTimer) clearTimeout(_mobileToastTimer);
+  _mobileToastTimer = setTimeout(() => {
+    toastEl?.classList.remove('visible');
+  }, 6500);
+}
+
+function updateNewsWidgets(): void {
+  const item = _cryptoNewsList[_cryptoNewsIdx] || _cryptoNewsList[0];
+  if (!item) return;
+
+  const pcText = document.getElementById('nebula-news-pc-text');
+  if (pcText) {
+    pcText.textContent = `${item.source}: ${item.title}`;
+  }
+
+  showMobileNewsToast(item, _cryptoNewsIdx);
+}
+
+export function initCryptoNewsFeed(): void {
+  if (_newsInitialized) return;
+  _newsInitialized = true;
+
+  const pcBox = document.getElementById('nebula-news-pc');
+  if (pcBox) {
+    pcBox.addEventListener('click', () => {
+      openNewsListWindow();
+    });
+  }
+
+  updateNewsWidgets();
+  void fetchFreeCryptoNews();
+
+  _newsCycleTimer = setInterval(() => {
+    if (!_cryptoNewsList.length) return;
+    _cryptoNewsIdx = (_cryptoNewsIdx + 1) % _cryptoNewsList.length;
+    updateNewsWidgets();
+  }, 12000);
+
+  setInterval(() => {
+    void fetchFreeCryptoNews();
+  }, 5 * 60 * 1000);
+}
+
+if (typeof window !== 'undefined') {
+  Object.assign(window as any, {
+    fetchFreeCryptoNews,
+    openNewsArticleWindow,
+    openNewsListWindow,
+    initCryptoNewsFeed,
+    saveCoinStatsApiKey,
+  });
+
+  setTimeout(initCryptoNewsFeed, 600);
 }
