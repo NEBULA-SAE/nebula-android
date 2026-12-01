@@ -1,7 +1,7 @@
 import { checkLocalProStatus, getHardwareId } from './pro';
 
 const PB_URL = 'http://147.45.71.123:8090';
-export const APP_VERSION = '2.0.59';
+export const APP_VERSION = '2.0.60';
 
 const PB_TOKEN_KEY = 'nebula_pb_token';
 const PB_USER_KEY = 'nebula_pb_user';
@@ -43,16 +43,32 @@ function isProExpiryValid(proExpires: unknown): boolean {
 
 function reconcileProWithUserRecord(user: any): void {
   const localPro = checkLocalProStatus();
+  const hasExplicitPbFlag = typeof user?.pro_active === 'boolean';
   const pbProActive = !!user?.pro_active && isProExpiryValid(user?.pro_expires);
 
-  if (localPro.active && !pbProActive) {
-    const expStr = localPro.expiresAt === 0
-      ? 'lifetime'
-      : new Date(Number(localPro.expiresAt) || 0).toISOString();
-    void syncPbProStatus(true, expStr);
+  // Если в PocketBase PRO явно выключен (pro_active === false) — снимаем и локальный токен
+  if (hasExplicitPbFlag && !user.pro_active) {
+    if (localPro.active) {
+      try {
+        localStorage.removeItem(PRO_TOKEN_KEY);
+      } catch { /* silent */ }
+    }
+    if (typeof user?.avatar_id === 'string' && user.avatar_id.startsWith('pro_')) {
+      void setPbAvatarId('std_01');
+    }
     return;
   }
 
+  // Если в PocketBase был включён pro_active, но срок истёк — гасим в обоих местах
+  if (user?.pro_active && !pbProActive) {
+    try {
+      localStorage.removeItem(PRO_TOKEN_KEY);
+    } catch { /* silent */ }
+    void syncPbProStatus(false, '');
+    return;
+  }
+
+  // Если в PocketBase PRO активен — синхронизируем в локальный кэш
   if (!localPro.active && pbProActive) {
     const expStr = String(user.pro_expires).trim().toLowerCase();
     const expiresAt = (expStr === 'lifetime' || expStr === 'forever')
@@ -65,11 +81,6 @@ function reconcileProWithUserRecord(user: any): void {
         hwid: getHardwareId(),
       }));
     } catch { /* silent */ }
-    return;
-  }
-
-  if (user?.pro_active && !pbProActive) {
-    void syncPbProStatus(false, '');
   }
 }
 

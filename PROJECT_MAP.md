@@ -1,8 +1,8 @@
 # NEBULA Oracle Terminal - Project Map
 
 > **Auto-generated** by `scripts/release.ps1` / `scripts/context.ps1`
-> Version: **2.0.59** | Branch: `main` | Commit: `f0416bb`
-> Generated: 2026-12-01 16:01
+> Version: **2.0.60** | Branch: `main` | Commit: `69d70b7`
+> Generated: 2026-12-01 16:24
 
 ---
 
@@ -38,16 +38,39 @@ One codebase, three platforms: Web / Android (Capacitor) / Windows (Tauri).
 ## Stats
 
 - TypeScript files in `src/`: 64
-- Total LOC in `src/`: 23104
-- Bundle (`dist/`): 63 files, 1067 KB
+- Total LOC in `src/`: 23115
+- Bundle (`dist/`): 63 files, 1067.1 KB
 
 ## Consistency check
 
-- `package.json` version: **2.0.59**
-- Last git tag: `v2.0.58`
+- `package.json` version: **2.0.60**
+- Last git tag: `v2.0.59`
 - Status: **DRIFT** (package.json != last tag)
 
 ## Recent changes
+
+### `69d70b7` - 2026-12-01 - chore(release): v2.0.59
+
+Files:
+- `AI_CONTEXT.md`
+- `PROJECT_MAP.md`
+- `README.md`
+- `android/app/build.gradle`
+- `index.html`
+- `package-lock.json`
+- `package.json`
+- `scripts/release.ps1`
+- `src-tauri/Cargo.lock`
+- `src-tauri/Cargo.toml`
+- `src-tauri/capabilities/default.json`
+- `src-tauri/tauri.conf.json`
+- `src/avatars.ts`
+- `src/locales/auto-en.json`
+- `src/main.ts`
+- `src/pb-gate.ts`
+- `src/platform/http.ts`
+- `src/pro.ts`
+- `src/ui/settings.ts`
 
 ### `f0416bb` - 2026-11-30 - chore(release): v2.0.58
 
@@ -219,32 +242,13 @@ Files:
 - `src-tauri/tauri.conf.json`
 - `src/locales/auto-en.json`
 
-### `119ff83` - 2026-11-27 - chore(release): v2.0.54
-
-Files:
-- `PROJECT_MAP.md`
-- `README.md`
-- `android/app/build.gradle`
-- `index.html`
-- `package-lock.json`
-- `package.json`
-- `src-tauri/Cargo.lock`
-- `src-tauri/Cargo.toml`
-- `src-tauri/tauri.conf.json`
-- `src/chart.ts`
-- `src/habits-engine.ts`
-- `src/locales/auto-en.json`
-- `src/sources/candles.ts`
-- `src/ui/master-signal.ts`
-- `src/ui/oracle.ts`
-- `src/ui/settings.ts`
-
 ## Last release diff
 
-No changes since `v2.0.58`
+No changes since `v2.0.59`
 
 ## Recent tags
 
+- `v2.0.59`
 - `v2.0.58`
 - `v2.0.57`
 - `v2.0.56`
@@ -254,7 +258,6 @@ No changes since `v2.0.58`
 - `v2.0.52`
 - `v2.0.51`
 - `v2.0.50`
-- `v2.0.49`
 
 ## File tree (src/)
 
@@ -335,7 +338,7 @@ src/
 +--   482 market.ts
 +--   975 oracle.ts
 +--   236 patterns.ts
-+--   411 pb-gate.ts
++--   422 pb-gate.ts
 +--   273 pro.ts
 +--   282 themes.ts
 +--   723 trading.ts
@@ -1165,6 +1168,7 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 
 ## Release history (last 15 commits)
 
+- 69d70b7  2026-12-01  chore(release): v2.0.59
 - f0416bb  2026-11-30  chore(release): v2.0.58
 - b24c589  2026-11-29  chore(release): v2.0.57
 - eb54195  2026-11-29  chore(release): v2.0.56
@@ -1179,7 +1183,6 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 - f71b264  2026-11-22  chore(release): v2.0.47
 - 64e90b3  2026-11-22  chore(release): v2.0.46
 - f36ff8e  2026-11-21  chore(release): v2.0.45
-- a5c5811  2026-11-21  chore(release): v2.0.44
 
 ---
 
