@@ -72,7 +72,7 @@ export function checkLocalProStatus(): ProStatus {
   try {
     const raw = localStorage.getItem(PRO_TOKEN_KEY);
     if (!raw) return { active: false };
-    
+
     const data = JSON.parse(raw);
     if (data.expires_at !== 0 && data.expires_at < Date.now()) {
       localStorage.removeItem(PRO_TOKEN_KEY);
@@ -89,7 +89,7 @@ export async function activateProKey(key: string): Promise<{ success: boolean; m
   const hwid = getHardwareId();
   const platform = getPlatform();
 
-try {
+  try {
     const res = await fetchWithFallback('/api/activate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -104,6 +104,10 @@ try {
         expires_at: data.expires_at,
         hwid: hwid
       }));
+      import('./pb-gate').then(({ syncPbProStatus }) => {
+        const expStr = data.expires_at === 0 ? 'lifetime' : new Date(Number(data.expires_at) || 0).toISOString();
+        void syncPbProStatus(true, expStr);
+      }).catch(() => {});
       return { success: true, message: en ? 'PRO activated!' : 'PRO успешно активирован!' };
     } else {
       return { success: false, message: data.error || (en ? 'Activation failed' : 'Ошибка активации') };
@@ -117,10 +121,9 @@ export function openProModal(): void {
   const en = isEN();
   const currentStatus = checkLocalProStatus();
 
-  // Если уже активен — показываем статус и кнопки управления
   if (currentStatus.active) {
-    const expDate = currentStatus.expiresAt === 0 
-      ? (en ? 'Lifetime' : 'Навсегда') 
+    const expDate = currentStatus.expiresAt === 0
+      ? (en ? 'Lifetime' : 'Навсегда')
       : new Date(currentStatus.expiresAt || 0).toLocaleDateString();
 
     const html = `
@@ -140,7 +143,6 @@ export function openProModal(): void {
           </div>
         </div>
 
-        <!-- Кнопки управления подпиской -->
         <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
           <button class="btn-primary" onclick="renewProKey()" style="background: linear-gradient(135deg, #4e8fff, #5ecbff); color: #fff;">
             🔄 ${en ? 'Renew / Upgrade' : 'Продлить / Обновить ключ'}
@@ -157,11 +159,9 @@ export function openProModal(): void {
     return;
   }
 
-  // Если не активен — показываем тарифы
   showProTariffs();
 }
 
-// Показ тарифов (вынесено отдельно, чтобы использовать и при "Продлить")
 export function showProTariffs(): void {
   const en = isEN();
   const html = `
@@ -175,28 +175,23 @@ export function showProTariffs(): void {
       </div>
     </div>
 
-    <!-- ТАРИФЫ -->
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-      <!-- Ранняя пташка -->
       <div style="border: 1px solid var(--mint); border-radius: 12px; padding: 12px; text-align: center; background: rgba(69,224,168,.05); position: relative; overflow: hidden;">
         <div style="position: absolute; top: 0; right: 0; background: var(--mint); color: #000; font-size: 8px; font-weight: bold; padding: 2px 8px; border-bottom-left-radius: 8px;">LIMITED 50</div>
         <div style="font-family:'Space Grotesk'; font-size: 11px; color: var(--mint); font-weight: 700; margin-top: 10px;">Early Bird</div>
         <div style="font-family:'Space Grotesk'; font-size: 22px; font-weight: 800; color: var(--hi); margin: 4px 0;">$29</div>
         <div style="font-size: 9px; color: var(--mut);">${en ? 'Lifetime (first 50)' : 'Навсегда (первые 50)'}</div>
       </div>
-      <!-- Пожизненный -->
       <div style="border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; background: rgba(0,0,0,.3);">
         <div style="font-family:'Space Grotesk'; font-size: 11px; color: var(--hi); font-weight: 700; margin-top: 10px;">Lifetime</div>
         <div style="font-family:'Space Grotesk'; font-size: 22px; font-weight: 800; color: var(--hi); margin: 4px 0;">$249</div>
         <div style="font-size: 9px; color: var(--mut);">${en ? 'Regular lifetime' : 'Обычный навсегда'}</div>
       </div>
-      <!-- Месяц -->
       <div style="border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; background: rgba(0,0,0,.3);">
         <div style="font-family:'Space Grotesk'; font-size: 11px; color: var(--hi); font-weight: 700; margin-top: 10px;">Monthly</div>
         <div style="font-family:'Space Grotesk'; font-size: 22px; font-weight: 800; color: var(--hi); margin: 4px 0;">$2.99</div>
         <div style="font-size: 9px; color: var(--mut);">${en ? 'per month' : 'в месяц'}</div>
       </div>
-      <!-- Год -->
       <div style="border: 1px solid var(--cyan); border-radius: 12px; padding: 12px; text-align: center; background: rgba(94,203,255,.05);">
         <div style="font-family:'Space Grotesk'; font-size: 11px; color: var(--cyan); font-weight: 700; margin-top: 10px;">Yearly</div>
         <div style="font-family:'Space Grotesk'; font-size: 22px; font-weight: 800; color: var(--hi); margin: 4px 0;">$19.99</div>
@@ -204,7 +199,6 @@ export function showProTariffs(): void {
       </div>
     </div>
 
-    <!-- Кнопка покупки (ССЫЛКА ИЗМЕНЕНА НА VELOX_DEPIN) -->
     <a href="https://t.me/VELOX_DEPIN" target="_blank" style="display: block; width: 100%; padding: 12px; background: linear-gradient(135deg, #a78bfa, #5ecbff); color: #000; font-family: 'Space Grotesk'; font-size: 14px; font-weight: 800; border-radius: 12px; text-decoration: none; text-align: center; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(94,203,255,.4);">
       ${en ? '💳 Buy License via Telegram' : '💳 Купить лицензию в Telegram'}
     </a>
@@ -229,7 +223,7 @@ export async function submitProKey(): Promise<void> {
   const en = isEN();
   const inp = document.getElementById('pro-key-input') as HTMLInputElement;
   const btn = document.getElementById('pro-activate-btn') as HTMLButtonElement;
-  
+
   if (!inp || !inp.value.trim()) {
     toast(en ? 'Enter key' : 'Введите ключ', 'warn');
     return;
@@ -239,7 +233,7 @@ export async function submitProKey(): Promise<void> {
   btn.textContent = en ? 'Checking...' : 'Проверка...';
 
   const res = await activateProKey(inp.value);
-  
+
   btn.disabled = false;
   btn.textContent = en ? 'Activate Key' : 'Активировать ключ';
 
@@ -252,28 +246,28 @@ export async function submitProKey(): Promise<void> {
   }
 }
 
-// Обработчик "Продлить"
 export function renewProKey(): void {
   showProTariffs();
 }
 
-// Обработчик "Сбросить лицензию"
 export function deleteProLicense(): void {
   const en = isEN();
   if (!confirm(en ? 'Are you sure? The app will switch to FREE version.' : 'Вы уверены? Приложение переключится на БЕСПЛАТНУЮ версию.')) return;
-  
+
   localStorage.removeItem(PRO_TOKEN_KEY);
+  import('./pb-gate').then(({ syncPbProStatus }) => {
+    void syncPbProStatus(false, '');
+  }).catch(() => {});
   (window as any).closeSheet?.();
   setTimeout(() => location.reload(), 500);
 }
 
-// Экспорт в window
 if (typeof window !== 'undefined') {
   Object.assign(window as any, {
     openProModal,
     submitProKey,
     checkLocalProStatus,
-    renewProKey,      // <-- НОВОЕ
-    deleteProLicense  // <-- НОВОЕ
+    renewProKey,
+    deleteProLicense
   });
 }

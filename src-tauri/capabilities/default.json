@@ -55,7 +55,9 @@
         { "url": "https://www.dashcentral.org/*" },
         { "url": "https://api.blockchair.com/*" },
         { "url": "https://api.dexpaprika.com/*" },
-        { "url": "wss://stream.binance.com/*" }
+        { "url": "https://api.ipify.org/*" },
+        { "url": "wss://stream.binance.com/*" },
+        { "url": "http://147.45.71.123:8090/*" }
       ]
     }
   ]

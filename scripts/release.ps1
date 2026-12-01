@@ -123,6 +123,12 @@ $VERSION_FILES = @(
         Pattern = '([\u00B7]\s+v)(\d+\.\d+\.\d+)'
         Replace = '${1}{V}'
         Count = 1
+    },
+    @{
+        Path = "src/pb-gate.ts"; Required = $true; Label = "src/pb-gate.ts (APP_VERSION)"
+        Pattern = '(export const APP_VERSION\s*=\s*'')(\d+\.\d+\.\d+)('')'
+        Replace = '${1}{V}${3}'
+        Count = 1
     }
 )
 

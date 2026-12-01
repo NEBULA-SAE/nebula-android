@@ -9,6 +9,7 @@ let installed = false;
 
 // ─── Домены, которым нужен нативный клиент Tauri (CORS + стабильный TLS) ───
 const TAURI_PROXY_HOSTS = [
+  '147.45.71.123',
   'api.mexc.com',
   'api.bybit.com',
   'www.okx.com',
@@ -43,13 +44,13 @@ function needsTauriProxy(url: string): boolean {
   }
 }
 
-export function installFetchPatch(): void {
+export async function installFetchPatch(): Promise<void> {
   if (typeof window === 'undefined') return;
   if (installed) return;
   installed = true;
 
   if (isTauri) {
-    (async () => {
+    await (async () => {
       try {
         const { fetch: tauriFetch } = await import('@tauri-apps/plugin-http');
         const origFetch = window.fetch.bind(window);

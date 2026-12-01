@@ -1,8 +1,8 @@
 # NEBULA Oracle Terminal - Project Map
 
 > **Auto-generated** by `scripts/release.ps1` / `scripts/context.ps1`
-> Version: **2.0.58** | Branch: `main` | Commit: `b24c589`
-> Generated: 2026-11-30 16:45
+> Version: **2.0.59** | Branch: `main` | Commit: `f0416bb`
+> Generated: 2026-12-01 16:01
 
 ---
 
@@ -37,17 +37,40 @@ One codebase, three platforms: Web / Android (Capacitor) / Windows (Tauri).
 
 ## Stats
 
-- TypeScript files in `src/`: 62
-- Total LOC in `src/`: 22029
-- Bundle (`dist/`): 63 files, 1039.6 KB
+- TypeScript files in `src/`: 64
+- Total LOC in `src/`: 23104
+- Bundle (`dist/`): 63 files, 1067 KB
 
 ## Consistency check
 
-- `package.json` version: **2.0.58**
-- Last git tag: `v2.0.57`
+- `package.json` version: **2.0.59**
+- Last git tag: `v2.0.58`
 - Status: **DRIFT** (package.json != last tag)
 
 ## Recent changes
+
+### `f0416bb` - 2026-11-30 - chore(release): v2.0.58
+
+Files:
+- `PROJECT_MAP.md`
+- `README.md`
+- `android/app/build.gradle`
+- `index.html`
+- `package-lock.json`
+- `package.json`
+- `public/images/banner-1.jpg`
+- `public/images/banner-2.jpg`
+- `public/images/banner-3.jpg`
+- `public/images/banner-4.jpg`
+- `public/styles/base.css`
+- `public/styles/desktop-fix.css`
+- `public/styles/new-skin.css`
+- `src-tauri/Cargo.lock`
+- `src-tauri/Cargo.toml`
+- `src-tauri/tauri.conf.json`
+- `src/locales/auto-en.json`
+- `src/ui/master-signal.ts`
+- `src/ui/screens.ts`
 
 ### `b24c589` - 2026-11-29 - chore(release): v2.0.57
 
@@ -216,25 +239,13 @@ Files:
 - `src/ui/oracle.ts`
 - `src/ui/settings.ts`
 
-### `3f4d8d5` - 2026-11-25 - chore(release): v2.0.53
-
-Files:
-- `PROJECT_MAP.md`
-- `README.md`
-- `android/app/build.gradle`
-- `index.html`
-- `package-lock.json`
-- `package.json`
-- `src-tauri/Cargo.lock`
-- `src-tauri/Cargo.toml`
-- `src-tauri/tauri.conf.json`
-
 ## Last release diff
 
-No changes since `v2.0.57`
+No changes since `v2.0.58`
 
 ## Recent tags
 
+- `v2.0.58`
 - `v2.0.57`
 - `v2.0.56`
 - `v2.0.55`
@@ -244,7 +255,6 @@ No changes since `v2.0.57`
 - `v2.0.51`
 - `v2.0.50`
 - `v2.0.49`
-- `v2.0.48`
 
 ## File tree (src/)
 
@@ -261,12 +271,12 @@ src/
 |   +--    42 info.ts
 +-- locales/
 |   +--   697 .i18n-lock.json
-|   +--   625 auto-en.json
+|   +--   663 auto-en.json
 |   +--   697 en.json
 |   +--   697 ru.json
 +-- platform/
 |   +--    59 browser.ts
-|   +--   118 http.ts
+|   +--   119 http.ts
 |   +--    29 index.ts
 +-- services/
 |   +--   152 audio.ts
@@ -300,7 +310,7 @@ src/
 |   +--   331 risk.ts
 |   +--   535 scanner.ts
 |   +--  1452 screens.ts
-|   +--   640 settings.ts
+|   +--   764 settings.ts
 |   +--   292 splash.ts
 |   +--   149 terms.ts
 |   +--   383 themes.ts
@@ -311,6 +321,7 @@ src/
 +--   554 ai.ts
 +--   277 alerts.ts
 +--   280 auth.ts
++--   537 avatars.ts
 +--   439 chart.ts
 +--    26 config.ts
 +--   210 crypto.ts
@@ -320,11 +331,12 @@ src/
 +--   188 i18n.ts
 +--   411 indicators.ts
 +--   249 learning-core.ts
-+--   265 main.ts
++--   273 main.ts
 +--   482 market.ts
 +--   975 oracle.ts
 +--   236 patterns.ts
-+--   279 pro.ts
++--   411 pb-gate.ts
++--   273 pro.ts
 +--   282 themes.ts
 +--   723 trading.ts
 +--   228 utils.ts
@@ -372,6 +384,15 @@ Files that handle secrets, money, or auth. **Do not modify without backup.**
 - enableBiometrics()
 - disableBiometrics()
 - initAuth()
+
+### `src/avatars.ts`
+- getAvatarDataUrl()
+- getAvatarById()
+- renderAvatarBadgeHtml()
+- STANDARD_AVATARS (const)
+- PRO_AVATARS (const)
+- ALL_AVATARS (const)
+- AvatarItem (iface)
 
 ### `src/backtest/engine.ts`
 - runBacktest()
@@ -530,6 +551,14 @@ Files that handle secrets, money, or auth. **Do not modify without backup.**
 - PatternRule (iface)
 - PatternDef (iface)
 - PatternMatch (iface)
+
+### `src/pb-gate.ts`
+- runPocketBaseGate()
+- getPbAccountInfo()
+- setPbAvatarId()
+- syncPbProStatus()
+- logoutPbAccount()
+- APP_VERSION (const)
 
 ### `src/platform/browser.ts`
 - openExternalService()
@@ -806,6 +835,9 @@ Files that handle secrets, money, or auth. **Do not modify without backup.**
 - resetAllKeys()
 - openCommunityChat()
 - openFunChat()
+- logoutAccountFromSettings()
+- openAvatarPicker()
+- selectAccountAvatar()
 
 ### `src/ui/terms.ts`
 - acceptTerms()
@@ -904,9 +936,9 @@ getAllKeys, getLang, isEN, setLang, tm
 
 oracleGetAnalogies, oracleGetRecent, oracleGetStats, oracleLearnPatterns, oracleUpdateOutcomes
 
-### `src/pro.ts` (4)
+### `src/pro.ts` (5)
 
-checkLocalProStatus, openProModal, renewProKey, submitProKey
+checkLocalProStatus, deleteProLicense, openProModal, renewProKey, submitProKey
 
 ### `src/themes.ts` (12)
 
@@ -976,9 +1008,9 @@ initAutocomplete, pickCoin, removeFav, renderFavorites, runScanner, suggestPick,
 
 _currentDemoPlan, applyStaticTranslations, cancelDemoOrder, closeBtcOutlook, closeSheet, enterDemoMode, exitDemoMode, fetchFreeCryptoNews, initCryptoNewsFeed, initRadarMenu, loadActiveCoinCard, loadBTC, openBacktestSheet, openBtcOutlook, openNewsArticleWindow, openNewsListWindow, openSheet, renderDemoPlan, resetDemo, runBacktestUI, saveCoinStatsApiKey, setDemoAmount, setLanguage, switchHomeTab, switchTab
 
-### `src/ui/settings.ts` (17)
+### `src/ui/settings.ts` (21)
 
-deleteExchangeKeys, deleteGroqFromSettings, openAboutFromSettings, openCommunityChat, openDiagnosticsFromSettings, openDonateFromSettings, openExchangeSheet, openFunChat, openGroqSheet, openSettings, openSupportChat, openThemesFromSettings, resetAllKeys, saveExchangeKeys, saveGroqFromSettings, setupBiometrics, toggleAppPassword
+deleteExchangeKeys, deleteGroqFromSettings, logoutAccountFromSettings, openAboutFromSettings, openAvatarPicker, openCommunityChat, openDiagnosticsFromSettings, openDonateFromSettings, openExchangeSheet, openFunChat, openGroqSheet, openProModal, openSettings, openSupportChat, openThemesFromSettings, resetAllKeys, saveExchangeKeys, saveGroqFromSettings, selectAccountAvatar, setupBiometrics, toggleAppPassword
 
 ### `src/ui/splash.ts` (1)
 
@@ -1028,6 +1060,7 @@ wCall
 - `api.dexpaprika.com` (in `market.ts`)
 - `api.gateio.ws` (in `chart.ts`)
 - `api.groq.com` (in `ai.ts`)
+- `api.ipify.org` (in `pb-gate.ts`)
 - `api.kucoin.com` (in `candles.ts`)
 - `api.mexc.com` (in `candles.ts`)
 - `api.minerstat.com` (in `mining.ts`)
@@ -1042,7 +1075,7 @@ wCall
 - `essamamdani.github.io` (in `scanner.ts`)
 - `fapi.binance.com` (in `funding.ts`)
 - `generativelanguage.googleapis.com` (in `ai.ts`)
-- `github.com` (in `themes.ts`)
+- `github.com` (in `pb-gate.ts`)
 - `learn.bybit.com` (in `hub.ts`)
 - `nebula-oracle.duckdns.org` (in `config.ts`)
 - `openapiv1.coinstats.app` (in `screens.ts`)
@@ -1132,6 +1165,7 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 
 ## Release history (last 15 commits)
 
+- f0416bb  2026-11-30  chore(release): v2.0.58
 - b24c589  2026-11-29  chore(release): v2.0.57
 - eb54195  2026-11-29  chore(release): v2.0.56
 - 5d1bdc9  2026-11-27  chore(release): v2.0.55
@@ -1146,7 +1180,6 @@ about-build, about-can, about-features-list, about-feedback, about-feedback-desc
 - 64e90b3  2026-11-22  chore(release): v2.0.46
 - f36ff8e  2026-11-21  chore(release): v2.0.45
 - a5c5811  2026-11-21  chore(release): v2.0.44
-- e180104  2026-11-21  chore(release): v2.0.43
 
 ---
 

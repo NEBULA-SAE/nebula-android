@@ -16,10 +16,12 @@ import {
   getOrCreateUserId,
   enableBiometrics,
   disableBiometrics,
-  checkBiometricsAvailable,
   isBiometricsSupported,
 } from '../auth';
 import { saveKeys, loadKeys, deleteKeys } from '../trading';
+import { getPbAccountInfo, logoutPbAccount, setPbAvatarId, syncPbProStatus } from '../pb-gate';
+import { STANDARD_AVATARS, PRO_AVATARS, getAvatarDataUrl, renderAvatarBadgeHtml } from '../avatars';
+import { checkLocalProStatus, openProModal } from '../pro';
 
 interface SettingsData {
   pwdOn: boolean;
@@ -46,7 +48,46 @@ function buildSettingsHTML(d: SettingsData): string {
   const mexcStatus = d.mexcOn ? (en ? 'ON' : 'ВКЛ') : (en ? 'OFF' : 'ВЫКЛ');
   const mexcColor = d.mexcOn ? 'var(--mint)' : 'var(--dim)';
 
+  const acc = getPbAccountInfo();
+  const shortHwid = acc.hwid ? `${acc.hwid.slice(0, 8)}…${acc.hwid.slice(-4)}` : '—';
+
   return `
+    <div class="settings-section">
+      <div class="settings-section-title">${en ? '👤 Account' : '👤 Аккаунт'}</div>
+      <div class="settings-row" style="cursor:default">
+        <div
+          class="settings-row-icon"
+          onclick="${acc.loggedIn ? 'openAvatarPicker()' : ''}"
+          title="${acc.loggedIn ? (en ? 'Choose 3D avatar' : 'Выбрать 3D-аватар') : ''}"
+          style="${acc.loggedIn ? 'cursor:pointer;overflow:hidden;padding:0;border:1px solid var(--border-hi);' : 'overflow:hidden;padding:0;'}"
+        >
+          ${renderAvatarBadgeHtml(acc.avatarId, 36)}
+        </div>
+        <div class="settings-row-body">
+          <div class="settings-row-title">${acc.loggedIn ? esc(acc.email) : (en ? 'Not signed in' : 'Не выполнен вход')}</div>
+          <div class="settings-row-hint" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span onclick="navigator.clipboard?.writeText('${esc(acc.hwid)}');toast('${en ? 'Device ID copied' : 'Device ID скопирован'}','info',1500)" style="cursor:pointer" title="${esc(acc.hwid)}">
+              ID: ${esc(shortHwid)} 📋
+            </span>
+            ${acc.loggedIn ? `<span onclick="openAvatarPicker()" style="color:var(--cyan);cursor:pointer;">${en ? '🧊 3D Avatar' : '🧊 3D Аватар'}</span>` : ''}
+          </div>
+        </div>
+        <div class="settings-row-status" style="color:${acc.loggedIn ? 'var(--mint)' : 'var(--dim)'}">
+          ${acc.loggedIn ? (en ? 'ACTIVE' : 'АКТИВЕН') : 'OFF'}
+        </div>
+      </div>
+      ${acc.loggedIn ? `
+      <button class="settings-row" onclick="logoutAccountFromSettings()" style="border-color:rgba(255,101,132,.28)">
+        <div class="settings-row-icon">🚪</div>
+        <div class="settings-row-body">
+          <div class="settings-row-title" style="color:var(--coral)">${en ? 'Sign out' : 'Выйти из аккаунта'}</div>
+          <div class="settings-row-hint">${en ? 'Switch account or re-login' : 'Сменить аккаунт или войти заново'}</div>
+        </div>
+        <div class="settings-row-arrow">›</div>
+      </button>
+      ` : ''}
+    </div>
+
     <div class="settings-section">
       <div class="settings-section-title">${en ? '🌐 Language' : '🌐 Язык'}</div>
       <div class="settings-row" style="cursor:default">
@@ -223,7 +264,6 @@ function buildSettingsHTML(d: SettingsData): string {
 export function openSettings(): void {
   const en = isEN();
 
-  // 1. Открываем СРАЗУ с базовыми данными (без await!)
   openSheet(en ? '⚙️ Settings' : '⚙️ Настройки', buildSettingsHTML({
     pwdOn: hasAppPassword(),
     bioSupported: false,
@@ -235,7 +275,6 @@ export function openSettings(): void {
   }));
   injectSettingsStyles();
 
-  // 2. Потом подгружаем async-данные и перерисовываем
   void (async () => {
     try {
       const bioSupported = isBiometricsSupported();
@@ -263,7 +302,6 @@ export function openSettings(): void {
         mexcOn = !!(mk.api && mk.secret);
       } catch (e) { console.warn('[settings] mexc load:', e); }
 
-    // Перерисовываем только если шторка всё ещё открыта на Настройках
       const sheetOpen = document.getElementById('sheet')?.classList.contains('open');
       const currentTitle = document.getElementById('sheet-title')?.textContent;
       if (!sheetOpen || (currentTitle !== '⚙️ Настройки' && currentTitle !== '⚙️ Settings')) return;
@@ -284,7 +322,7 @@ export function openSettings(): void {
 }
 
 // ═══════════════════════════════════════════════════════════════
-// ОСТАЛЬНЫЕ ФУНКЦИИ — без изменений
+// ОСТАЛЬНЫЕ ФУНКЦИИ
 // ═══════════════════════════════════════════════════════════════
 
 export async function setupBiometrics(): Promise<void> {
@@ -617,9 +655,95 @@ export function openFunChat(): void {
   openExternalUrl('https://t.me/c/4375017338/24');
 }
 
+export function logoutAccountFromSettings(): void {
+  const en = isEN();
+  if (!confirm(en ? 'Sign out of your NEBULA account?' : 'Выйти из аккаунта NEBULA?')) return;
+  logoutPbAccount();
+  closeSheet();
+  toast(en ? 'Signed out' : 'Вы вышли из аккаунта', 'info', 1500);
+  setTimeout(() => location.reload(), 600);
+}
+
+export function openAvatarPicker(): void {
+  const en = isEN();
+  const acc = getPbAccountInfo();
+  if (!acc.loggedIn) {
+    toast(en ? 'Sign in first' : 'Сначала войдите в аккаунт', 'warn');
+    return;
+  }
+
+  const pro = checkLocalProStatus();
+  const hasPro = !!pro.active;
+  if (hasPro && !acc.proActive) {
+    const expStr = pro.expiresAt === 0 ? 'lifetime' : new Date(Number(pro.expiresAt) || 0).toISOString();
+    void syncPbProStatus(true, expStr);
+  }
+
+  const renderGrid = (items: typeof STANDARD_AVATARS, locked: boolean) => items.map((av) => {
+    const selected = acc.avatarId === av.id;
+    const label = en ? av.nameEn : av.nameRu;
+    const imgSrc = getAvatarDataUrl(av.id, 128);
+    return `
+      <button
+        type="button"
+        onclick="${locked ? 'openProModal()' : `selectAccountAvatar('${av.id}')`}"
+        style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:12px;border:1px solid ${selected ? 'var(--mint)' : locked ? 'rgba(251,191,36,.25)' : 'var(--border)'};background:${selected ? 'rgba(69,224,168,.12)' : 'rgba(0,0,0,.35)'};color:var(--hi);cursor:pointer;position:relative;opacity:${locked ? '0.72' : '1'};"
+      >
+        ${locked ? `<span style="position:absolute;top:5px;right:6px;font-size:9px;font-weight:800;color:#fbbf24;">PRO 🔒</span>` : ''}
+        <img src="${imgSrc}" alt="${esc(label)}" style="width:48px;height:48px;border-radius:12px;object-fit:cover;display:block;">
+        <span style="font-size:10px;line-height:1.25;text-align:center;color:${selected ? 'var(--mint)' : 'var(--mut)'};">${esc(label)}</span>
+      </button>
+    `;
+  }).join('');
+
+  const html = `
+    <div style="margin-bottom:14px;">
+      <div style="font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:8px;text-transform:uppercase;letter-spacing:.8px;">
+        ${en ? 'Standard 3D (10)' : 'Базовые 3D (10)'}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">
+        ${renderGrid(STANDARD_AVATARS, false)}
+      </div>
+    </div>
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:11px;font-weight:700;color:#fbbf24;text-transform:uppercase;letter-spacing:.8px;">
+          ${en ? 'PRO 3D Exclusive (10)' : 'PRO 3D эксклюзив (10)'}
+        </span>
+        <span style="font-size:10px;color:${hasPro ? 'var(--mint)' : 'var(--mut)'};">
+          ${hasPro ? (en ? 'Unlocked' : 'Открыто') : (en ? 'PRO required' : 'Нужен PRO')}
+        </span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;">
+        ${renderGrid(PRO_AVATARS, !hasPro)}
+      </div>
+    </div>
+  `;
+
+  openSheet(en ? 'Choose 3D Avatar' : 'Выбор 3D-аватара', html);
+  injectSettingsStyles();
+}
+
+export async function selectAccountAvatar(avatarId: string): Promise<void> {
+  const en = isEN();
+  const res = await setPbAvatarId(avatarId);
+  if (!res.ok) {
+    toast(res.error || (en ? 'Failed to save avatar' : 'Ошибка сохранения аватара'), 'error', 3000);
+    return;
+  }
+  toast(en ? 'Avatar saved' : 'Аватар сохранён', 'success', 1500);
+  closeSheet();
+  setTimeout(() => openSettings(), 150);
+}
+
 if (typeof window !== 'undefined') {
   Object.assign(window as any, {
     openSettings,
+    logoutAccountFromSettings,
+    openAvatarPicker,
+    selectAccountAvatar,
+    openProModal,
     openGroqSheet,
     saveGroqFromSettings,
     deleteGroqFromSettings,

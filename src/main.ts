@@ -7,8 +7,9 @@
 import { installFetchPatch } from './platform/http';
 import { platform, isTauri } from './platform';
 import { initAuth } from './auth';
+import { runPocketBaseGate } from './pb-gate';
 
-installFetchPatch();
+const fetchPatchReady = installFetchPatch();
 
 // ─── 2. Tauri: mini-режим, титульник, хоткеи, shutdown ───
 if (isTauri) {
@@ -97,8 +98,8 @@ if (isTauri) {
 //   2) НЕ делает fallback на origFetch при AbortError (иначе двойное ожидание),
 //   3) аккуратно обрабатывает body (JSON / plain-text),
 //   4) не матчит произвольный `ws...` — только реальные ws:// / wss://.
-if (platform === 'android') {
-  import('@capacitor/core').then(({ CapacitorHttp, Capacitor }) => {
+    const androidPatchReady = platform === 'android'
+    ? import('@capacitor/core').then(async ({ CapacitorHttp, Capacitor }) => {
     if (!Capacitor.isNativePlatform()) return;
 
     const origFetch = window.fetch.bind(window);
@@ -116,6 +117,10 @@ if (platform === 'android') {
         url.startsWith('ws://') ||
         url.startsWith('wss://')
       ) {
+        return origFetch(input, init);
+      }
+
+      if (url.includes('147.45.71.123:8090')) {
         return origFetch(input, init);
       }
 
@@ -197,8 +202,8 @@ if (platform === 'android') {
         return origFetch(input, init);
       }
     };
-  });
-}
+  })
+    : Promise.resolve();
 
 // ═══════════════════════════════════════════════════════════════
 // 4. ГЛАВНАЯ ЗАГРУЗКА
@@ -246,7 +251,10 @@ async function bootstrap() {
 
   // 3. Сплэш скрывается САМ через splash.ts (через 10 секунд).
   // Окно пароля загрузится ПОД ним и появится, когда сплэш растворится.
-
+  await fetchPatchReady;
+  if (platform === 'android') await androidPatchReady;
+  const gateOk = await runPocketBaseGate();
+  if (!gateOk) return;
   // 4. Ждем ввода пароля
   await initAuth();
 
